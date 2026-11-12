@@ -9,7 +9,7 @@ from odoo.addons.website_sale.controllers.main import WebsiteSale
 
 
 class WebsiteSaleTaxToggle(WebsiteSale):
-    @http.route(["/website/tax_toggle"], type="json", auth="public", website=True)
+    @http.route(["/website/tax_toggle"], type="jsonrpc", auth="public", website=True)
     def tax_toggle(self):
         request.session["tax_toggle_taxed"] = not request.session["tax_toggle_taxed"]
         return request.session["tax_toggle_taxed"]
