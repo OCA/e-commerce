@@ -1,0 +1,123 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* website_sale_terms_acceptance
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: website_sale_terms_acceptance
+#: model_terms:ir.ui.view,arch_db:website_sale_terms_acceptance.website_sale_res_config_settings_view_form
+msgid ""
+"Ask portal users to accept the terms and conditions published in /terms "
+"before they can shop"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model,name:website_sale_terms_acceptance.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model,name:website_sale_terms_acceptance.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model,name:website_sale_terms_acceptance.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model_terms:ir.ui.view,arch_db:website_sale_terms_acceptance.res_config_settings_view_form
+msgid ""
+"Customers who accepted the terms before this date have to accept them again "
+"in the shop."
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model,name:website_sale_terms_acceptance.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model_terms:ir.ui.view,arch_db:website_sale_terms_acceptance.products
+msgid "I AGREE"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model_terms:ir.ui.view,arch_db:website_sale_terms_acceptance.products
+msgid "I DISAGREE"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_res_company__terms_update_date
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_res_config_settings__terms_update_date
+msgid ""
+"Last time the terms and conditions web page was saved. Customers who "
+"accepted the terms before this date are asked to accept them again in the "
+"shop."
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_res_config_settings__terms_acceptance_required
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_website__terms_acceptance_required
+msgid ""
+"Portal users have to accept the terms and conditions published in /terms "
+"before they can shop."
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_res_config_settings__terms_acceptance_required
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_website__terms_acceptance_required
+msgid "Require Terms Acceptance"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_res_partner__terms_accepted
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_res_users__terms_accepted
+msgid "Terms Accepted"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_res_partner__terms_accepted_date
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_res_users__terms_accepted_date
+msgid "Terms Accepted On"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_res_company__terms_update_date
+#: model:ir.model.fields,field_description:website_sale_terms_acceptance.field_res_config_settings__terms_update_date
+msgid "Terms Updated On"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model_terms:ir.ui.view,arch_db:website_sale_terms_acceptance.products
+msgid "Terms and Conditions"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_res_partner__terms_accepted
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_res_users__terms_accepted
+msgid ""
+"The contact accepted the current terms and conditions of the website's "
+"company. Saving new terms asks every contact to accept them again."
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model,name:website_sale_terms_acceptance.model_website
+msgid "Website"
+msgstr ""
+
+#. module: website_sale_terms_acceptance
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_res_partner__terms_accepted_date
+#: model:ir.model.fields,help:website_sale_terms_acceptance.field_res_users__terms_accepted_date
+msgid "When this contact accepted the terms and conditions in the shop."
+msgstr ""
