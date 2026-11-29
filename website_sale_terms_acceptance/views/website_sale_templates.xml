@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Binhex <https://www.binhex.cloud>
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <template id="products" inherit_id="website_sale.products">
+        <xpath expr="//t[@t-call='website.layout']" position="inside">
+            <t t-set="terms_html" t-value="website._get_terms_acceptance_html()" />
+            <t t-if="terms_html">
+                <t
+                    t-set="terms_listing_url"
+                    t-value="request.httprequest.full_path.rstrip('?')"
+                />
+                <div
+                    class="modal d-block"
+                    tabindex="-1"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Terms and Conditions"
+                >
+                    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">Terms and Conditions</h4>
+                            </div>
+                            <div class="modal-body">
+                                <t t-out="terms_html" />
+                            </div>
+                            <div class="modal-footer">
+                                <a
+                                    class="btn btn-secondary"
+                                    t-attf-href="/web/session/logout?redirect=#{quote_plus('/web/login?redirect=' + quote_plus(terms_listing_url))}"
+                                >I DISAGREE</a>
+                                <form action="/terms/accept" method="post">
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        t-att-value="request.csrf_token()"
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="redirect"
+                                        t-att-value="terms_listing_url"
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="terms_version"
+                                        t-att-value="website._get_terms_acceptance_version()"
+                                    />
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary"
+                                    >I AGREE</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-backdrop show" />
+            </t>
+        </xpath>
+    </template>
+</odoo>
