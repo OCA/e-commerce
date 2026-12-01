@@ -3,7 +3,7 @@
 {
     "name": "Website Sale Product Catalog Public Category",
     "summary": "Browse the product catalog by eCommerce category",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Website",
     "website": "https://github.com/OCA/e-commerce",
     "author": "Tecnativa, Odoo Community Association (OCA)",
