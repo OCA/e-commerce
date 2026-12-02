@@ -163,6 +163,35 @@ class TestProductDesign(TransactionCase):
         design.action_activate()
         self.assertEqual(self.product._get_active_design(), design)
 
+    def test_backup_lang_without_website(self):
+        """A product without website falls back to the environment language."""
+        product = self.env["product.template"].create({"name": "No website"})
+        design = self.env["product.design"].create({"product_tmpl_id": product.id})
+        self.assertEqual(design._backup_lang(), self.env.lang or "en_US")
+
+    def test_restore_backup_uses_arch_without_snapshot(self):
+        """Legacy designs can restore the archived description."""
+        design = self._make_design()
+        design.action_activate()
+        lang = self.website.default_lang_id.code
+        design.write(
+            {
+                "backup_product_snapshot": False,
+                "backup_arch": "<p>Legacy backup</p>",
+                "backup_lang": lang,
+            }
+        )
+        design.action_restore_backup()
+        self.assertIn(
+            "Legacy backup",
+            self.product.with_context(lang=lang).website_description,
+        )
+
+    def test_restore_product_snapshot_without_snapshot(self):
+        """A design without a product snapshot reports no restore."""
+        design = self._make_design()
+        self.assertFalse(design._restore_product_snapshot())
+
 
 @tagged("post_install", "-at_install")
 class TestProductTemplateVersioning(TransactionCase):

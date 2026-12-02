@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from lxml import html as lxml_html
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -133,6 +133,31 @@ class TestProductVersionCreateWizard(TransactionCase):
         self.assertEqual(first.gallery_line_ids.mapped("name"), ["Wizard media"])
         self.assertEqual(second.gallery_line_ids.mapped("name"), ["Wizard media"])
         self.assertEqual(first.product_snapshot, second.product_snapshot)
+
+    def test_onchange_product_and_target(self):
+        """The wizard fills and clears the target fields."""
+        wizard = self.env["website.page.version.create.wizard"].new(
+            {"target_type": "page", "page_id": self.page.id}
+        )
+        wizard.product_id = self.product
+        wizard._onchange_product_id()
+        self.assertEqual(wizard.product_url, self.product._get_product_url())
+        self.assertIn("Wizard short", wizard.original_short)
+        self.assertIn("Wizard long", wizard.original_long)
+        wizard._onchange_target_type()
+        self.assertFalse(wizard.page_id)
+        self.assertFalse(wizard.product_id)
+        self.assertFalse(wizard.product_url)
+        self.assertFalse(wizard.original_short)
+        self.assertFalse(wizard.original_long)
+
+    def test_action_create_page_target_without_page_raises(self):
+        """The product wizard delegates page validation to the base wizard."""
+        wizard = self.env["website.page.version.create.wizard"].new(
+            {"target_type": "page", "name": "No page"}
+        )
+        with self.assertRaises(UserError):
+            wizard.action_create()
 
 
 @tagged("post_install", "-at_install")
@@ -375,4 +400,182 @@ class TestProductVersionContent(TransactionCase):
         version._ensure_product_lines()
         self.assertEqual(len(version.gallery_line_ids), 1)
         self.assertEqual(len(version.attribute_line_ids), 1)
-        self.assertTrue(version.product_content_loaded)
+
+    def test_ensure_product_lines_skips_loaded_and_published(self):
+        """Legacy line mirroring only applies to editable unloaded versions."""
+        self.version._ensure_product_lines()
+        published = self.env["website.page.version"].capture_product_snapshot(
+            self.product, name="published legacy"
+        )
+        published.write({"state": "published"})
+        published._ensure_product_lines()
+        self.assertEqual(self.version.product_content_loaded, True)
+        self.assertEqual(published.product_content_loaded, True)
+
+    def test_non_product_version_content_fields(self):
+        """Page versions expose empty product content fields."""
+        view = self.env["ir.ui.view"].create(
+            {
+                "name": "coverage page view",
+                "type": "qweb",
+                "key": "website_page_versioning.coverage_page",
+                "arch_db": '<t t-name="website_page_versioning.coverage_page">'
+                '<t t-call="website.layout"><main>Coverage</main></t></t>',
+                "website_id": self.website.id,
+            }
+        )
+        page = self.env["website.page"].create(
+            {
+                "name": "Coverage Page",
+                "url": "/website_page_versioning_coverage",
+                "website_id": self.website.id,
+                "view_id": view.id,
+            }
+        )
+        version = self.env["website.page.version"].capture_snapshot(page)
+        self.assertFalse(version.product_name)
+        self.assertFalse(version.description_ecommerce)
+        self.assertFalse(version.website_description)
+        self.assertFalse(version.pdp_body)
+        self.assertEqual(version.list_price, 0.0)
+        self.assertFalse(version.product_image_1920)
+        version.write({"product_name": "ignored"})
+        self.assertFalse(version.product_snapshot)
+
+    def test_product_image_inverse_and_b64_none(self):
+        """The product image inverse stores the binary in the snapshot."""
+        self.version.write({"product_image_1920": self.image_data})
+        data = json.loads(self.version.product_snapshot)
+        self.assertTrue(data["image_1920"])
+        self.assertIsNone(self.env["website.page.version"]._b64_str(None))
+
+    def test_legacy_product_content_view_key(self):
+        """A legacy content view is renamed to the new module prefix."""
+        legacy_key = f"website_page_versioning.product_content_{self.version.id}"
+        view = (
+            self.env["ir.ui.view"]
+            .with_context(website_id=False)
+            .sudo()
+            .create(
+                {
+                    "name": "legacy content",
+                    "type": "qweb",
+                    "key": legacy_key,
+                    "website_id": False,
+                }
+            )
+        )
+        self.version._prepare_product_content_view()
+        self.assertEqual(view.key, self.version._product_content_view_key())
+
+    def test_empty_view_arch_and_html_helpers(self):
+        """Empty and malformed HTML inputs are handled defensively."""
+        model = self.env["website.page.version"]
+        view = (
+            self.env["ir.ui.view"]
+            .with_context(website_id=False)
+            .sudo()
+            .create(
+                {
+                    "name": "empty content",
+                    "type": "qweb",
+                    "key": "website_page_versioning.empty_content",
+                    "website_id": False,
+                }
+            )
+        )
+        model._write_view_archs(view, {})
+        self.assertEqual(model._html_to_xml_fragment(""), "")
+        self.assertIn("&lt;", model._html_to_xml_fragment("<"))
+        self.assertEqual(model._extract_container_body(""), "")
+
+    def test_attribute_lines_display_skips_missing(self):
+        """A missing attribute is skipped in the comparison payload."""
+        model = self.env["website.page.version"]
+        self.assertEqual(
+            model._attribute_lines_for_display(
+                {"attribute_line_ids": [{"attribute_id": 999999}]}
+            ),
+            [],
+        )
+
+    def test_compare_hooks_for_page_version(self):
+        """Page versions keep the base comparison hooks."""
+        view = self.env["ir.ui.view"].create(
+            {
+                "name": "compare page view",
+                "type": "qweb",
+                "key": "website_page_versioning.compare_page",
+                "arch_db": '<t t-name="website_page_versioning.compare_page">'
+                '<t t-call="website.layout"><main>Compare</main></t></t>',
+                "website_id": self.website.id,
+            }
+        )
+        page = self.env["website.page"].create(
+            {
+                "name": "Compare Page",
+                "url": "/website_page_versioning_compare_page",
+                "website_id": self.website.id,
+                "view_id": view.id,
+            }
+        )
+        version = self.env["website.page.version"].capture_snapshot(page)
+        self.assertEqual(version._wpv_compare_object(), page)
+        self.assertEqual(version._wpv_compare_target_url(), page.url)
+        self.assertEqual(version._wpv_compare_published_url(), page.url)
+        self.assertEqual(version._wpv_compare_company(), self.website.company_id)
+        self.assertIn("Compare", version.get_compare_archs()["draft"])
+
+    def test_target_constraints(self):
+        """Page and product targets reject mixed references."""
+        view = self.env["ir.ui.view"].create(
+            {
+                "name": "target page view",
+                "type": "qweb",
+                "key": "website_page_versioning.target_page",
+                "arch_db": '<t t-name="website_page_versioning.target_page">'
+                '<t t-call="website.layout"><main>Target</main></t></t>',
+                "website_id": self.website.id,
+            }
+        )
+        page = self.env["website.page"].create(
+            {
+                "name": "Target Page",
+                "url": "/website_page_versioning_target_page",
+                "website_id": self.website.id,
+                "view_id": view.id,
+            }
+        )
+        model = self.env["website.page.version"]
+        page_version = model.new(
+            {
+                "target_type": "page",
+                "page_id": page.id,
+                "product_id": self.product.id,
+            }
+        )
+        with self.assertRaises(ValidationError):
+            page_version._check_target()
+        product_version = model.new({"target_type": "product"})
+        with self.assertRaises(ValidationError):
+            product_version._check_target()
+
+    def test_single_published_product_error(self):
+        """Two published versions of the same product are rejected."""
+        first = self.env["website.page.version"].capture_product_snapshot(
+            self.product, name="first published"
+        )
+        second = self.env["website.page.version"].capture_product_snapshot(
+            self.product, name="second published"
+        )
+        first.write({"state": "published"})
+        with self.assertRaises(ValidationError):
+            second.write({"state": "published"})
+
+    def test_media_and_attribute_line_write(self):
+        """Writing media and attribute lines refreshes the snapshot."""
+        self.version.gallery_line_ids[:1].write({"name": "Renamed media"})
+        self.version.attribute_line_ids[:1].write({"sequence": 20})
+        data = json.loads(self.version.product_snapshot)
+        self.assertEqual(data["gallery"][0]["name"], "Renamed media")
+        self.assertEqual(data["attribute_line_ids"][0]["sequence"], 20)
