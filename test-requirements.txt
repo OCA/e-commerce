@@ -1,0 +1,2 @@
+# Temporary reference to OCA/website#1252. Remove this commit after the base PR is merged.
+odoo-addon-website_page_versioning @ git+https://github.com/OCA/website.git@refs/pull/1252/head#subdirectory=website_page_versioning
