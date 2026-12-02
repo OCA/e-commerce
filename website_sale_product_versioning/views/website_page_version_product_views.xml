@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="website_page_version_product_image_view_kanban" model="ir.ui.view">
+        <field name="name">website.page.version.product.image.kanban</field>
+        <field name="model">website.page.version.product.image</field>
+        <field name="arch" type="xml">
+            <kanban default_order="sequence">
+                <field name="video_url" invisible="1" />
+                <field name="sequence" widget="handle" />
+                <templates>
+                    <t t-name="card" class="p-0 border-0">
+                        <div class="card">
+                            <div class="o_squared_image">
+                                <field
+                                    class="card-img-top"
+                                    name="image_1920"
+                                    widget="x2_many_image"
+                                />
+                            </div>
+                            <div class="p-2 m-0 bg-200">
+                                <field
+                                    name="name"
+                                    class="small fs-5 text-truncate d-block"
+                                />
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="website_page_version_view_list_inherit" model="ir.ui.view">
+        <field name="name">website.page.version.list.inherit</field>
+        <field name="model">website.page.version</field>
+        <field
+            name="inherit_id"
+            ref="website_page_versioning.website_page_version_view_list"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='page_id']" position="before">
+                <field name="target_type" />
+            </xpath>
+            <xpath expr="//field[@name='website_id']" position="after">
+                <field name="product_id" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="website_page_version_view_search_inherit" model="ir.ui.view">
+        <field name="name">website.page.version.search.inherit</field>
+        <field name="model">website.page.version</field>
+        <field
+            name="inherit_id"
+            ref="website_page_versioning.website_page_version_view_search"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='page_id']" position="after">
+                <field name="product_id" />
+                <field name="target_type" />
+            </xpath>
+            <xpath expr="//filter[@name='group_page']" position="after">
+                <filter
+                    string="Target"
+                    name="group_target"
+                    context="{'group_by': 'target_type'}"
+                />
+                <filter
+                    string="Product"
+                    name="group_product"
+                    context="{'group_by': 'product_id'}"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="website_page_version_view_form_inherit" model="ir.ui.view">
+        <field name="name">website.page.version.form.inherit</field>
+        <field name="model">website.page.version</field>
+        <field
+            name="inherit_id"
+            ref="website_page_versioning.website_page_version_view_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_edit_draft']" position="after">
+                <button
+                    name="action_edit_product_content"
+                    type="object"
+                    string="Edit blocks in builder"
+                    class="btn-secondary"
+                    groups="website.group_website_designer"
+                    invisible="target_type != 'product' or state in ('published', 'archived') or not id"
+                />
+            </xpath>
+            <xpath expr="//button[@name='action_edit_draft']" position="attributes">
+                <attribute
+                    name="invisible"
+                >target_type == 'product' or state in ('scheduled', 'published', 'archived') or not id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='page_id']" position="before">
+                <field name="target_type" />
+            </xpath>
+            <xpath expr="//field[@name='page_id']" position="attributes">
+                <attribute name="invisible">target_type == 'product'</attribute>
+                <attribute name="required">target_type == 'page'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='page_id']" position="after">
+                <field
+                    name="product_id"
+                    invisible="target_type == 'page'"
+                    required="target_type == 'product'"
+                />
+            </xpath>
+            <xpath expr="//page[@name='technical']" position="before">
+                <page
+                    string="Product content"
+                    name="product_content"
+                    invisible="target_type != 'product'"
+                >
+                    <field name="product_currency_id" invisible="1" />
+                    <field name="product_content_loaded" invisible="1" />
+                    <field
+                        name="product_image_1920"
+                        widget="image"
+                        class="oe_avatar"
+                        readonly="state not in ('draft', 'scheduled')"
+                        options="{'zoom': True}"
+                    />
+                    <div class="oe_title">
+                        <label for="product_name" />
+                        <h1>
+                            <field
+                                name="product_name"
+                                placeholder="e.g. Cheese Burger"
+                                readonly="state not in ('draft', 'scheduled')"
+                            />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field
+                                name="product_lang"
+                                readonly="state not in ('draft', 'scheduled')"
+                            />
+                            <field
+                                name="list_price"
+                                widget="monetary"
+                                options="{'currency_field': 'product_currency_id'}"
+                                readonly="state not in ('draft', 'scheduled')"
+                            />
+                        </group>
+                    </group>
+                    <group string="Media" name="wpv_media">
+                        <field
+                            name="gallery_line_ids"
+                            nolabel="1"
+                            colspan="2"
+                            mode="kanban"
+                            widget="x2_many_media_viewer"
+                            add-label="Add Media"
+                            readonly="state not in ('draft', 'scheduled')"
+                            options="{'convert_to_webp': True}"
+                        />
+                    </group>
+                    <group string="Attributes and variants" name="wpv_attributes">
+                        <field
+                            name="attribute_line_ids"
+                            nolabel="1"
+                            colspan="2"
+                            readonly="state not in ('draft', 'scheduled')"
+                        >
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="attribute_id" />
+                                <field
+                                    name="value_ids"
+                                    widget="many2many_tags"
+                                    domain="[('attribute_id', '=', attribute_id)]"
+                                    context="{'default_attribute_id': attribute_id}"
+                                />
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Short description" name="wpv_short_description">
+                        <field
+                            name="description_ecommerce"
+                            nolabel="1"
+                            colspan="2"
+                            placeholder="Description shown next to the price."
+                            readonly="state not in ('draft', 'scheduled')"
+                        />
+                    </group>
+                    <group string="Long description" name="wpv_long_description">
+                        <field
+                            name="website_description"
+                            nolabel="1"
+                            colspan="2"
+                            placeholder="Full description shown below the product."
+                            readonly="state not in ('draft', 'scheduled')"
+                        />
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='view_id']" position="attributes">
+                <attribute name="invisible">target_type == 'product'</attribute>
+            </xpath>
+            <xpath expr="//div[@name='page_snapshots']" position="attributes">
+                <attribute name="invisible">target_type == 'product'</attribute>
+            </xpath>
+            <xpath expr="//page[@name='technical']" position="inside">
+                <separator string="Snapshot" invisible="target_type != 'product'" />
+                <field
+                    name="product_snapshot"
+                    nolabel="1"
+                    invisible="target_type != 'product'"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

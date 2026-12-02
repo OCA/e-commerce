@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record
+        id="website_page_version_create_wizard_view_form_product"
+        model="ir.ui.view"
+    >
+        <field name="name">website.page.version.create.wizard.form.product</field>
+        <field name="model">website.page.version.create.wizard</field>
+        <field
+            name="inherit_id"
+            ref="website_page_versioning.website_page_version_create_wizard_view_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='page_id']" position="before">
+                <field
+                    name="target_type"
+                    string="Create a version of"
+                    widget="radio"
+                    options="{'horizontal': True}"
+                />
+            </xpath>
+            <xpath expr="//field[@name='page_id']" position="attributes">
+                <attribute name="invisible">target_type != 'page'</attribute>
+                <attribute name="required">target_type == 'page'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='page_id']" position="after">
+                <field
+                    name="product_id"
+                    invisible="target_type != 'product'"
+                    required="target_type == 'product'"
+                />
+            </xpath>
+            <xpath expr="//field[@name='source_version_id']" position="attributes">
+                <attribute
+                    name="readonly"
+                >(target_type == 'page' and not page_id) or (target_type == 'product' and not product_id)</attribute>
+            </xpath>
+            <xpath expr="//group[@name='content']" position="inside">
+                <field name="product_url" invisible="target_type != 'product'" />
+                <field name="original_short" invisible="target_type != 'product'" />
+                <field name="original_long" invisible="target_type != 'product'" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

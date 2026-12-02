@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Dynamic  PDP used to substitute a product page when its design
+         is active. Reads live product data and reuses website_sale's proven
+         buy form (variants + add to cart) so the cart keeps working. -->
+    <template id="product_design" name="Product Design">
+        <t t-call="website.layout">
+            <t
+                t-set="additional_title"
+                t-value="draft_content['name'] if 'name' in draft_content else product.name"
+            />
+            <t t-set="is_50_pc" t-value="False" />
+            <t t-set="is_fullwidth_content" t-value="True" />
+            <t
+                t-set="is_add_to_cart_possible"
+                t-value="product._is_add_to_cart_possible()"
+            />
+
+            <t
+                t-set="is_draft_preview"
+                t-value="draft_content.get('is_draft_preview')"
+            />
+            <div
+                id="wrap"
+                class="oe_website_sale o_wsale_product_page"
+                data-image-ratio="1_1"
+            >
+                <section
+                    id="product_detail"
+                    class="s_text_image o_wsv_pdp o_cc o_cc1 pt32 pb24 o_not_editable"
+                    data-snippet="s_text_image"
+                    data-name="Product Design"
+                    t-att-data-view-track="view_track and '1' or '0'"
+                >
+                    <div class="container">
+                        <div
+                            id="product_detail_main"
+                            class="row align-items-start"
+                            data-image_layout="carousel"
+                            data-image_width="50_pc"
+                        >
+                            <div class="col-lg-6 pt16 pb16">
+                                <div
+                                    class="position-relative overflow-hidden"
+                                    style="border-radius:14px;"
+                                >
+                                    <t
+                                        t-set="ribbon"
+                                        t-value="product.sudo()._get_ribbon(price_vals=combination_info)"
+                                    />
+                                    <t t-if="'image_1920' in draft_content">
+                                        <img
+                                            t-if="draft_content['image_1920']"
+                                            class="img img-fluid mx-auto o_we_custom_image"
+                                            t-att-src="image_data_uri(draft_content['image_1920'])"
+                                            t-att-alt="draft_content['name'] if 'name' in draft_content else product.name"
+                                            width="690"
+                                            height="690"
+                                            style="border-radius:14px;aspect-ratio:1;object-fit:cover;"
+                                        />
+                                    </t>
+                                    <t t-else="">
+                                        <img
+                                            class="img img-fluid mx-auto o_we_custom_image"
+                                            t-att-src="'/web/image/product.template/%s/image_1024' % product.id"
+                                            t-att-alt="draft_content['name'] if 'name' in draft_content else product.name"
+                                            width="690"
+                                            height="690"
+                                            style="border-radius:14px;aspect-ratio:1;object-fit:cover;"
+                                        />
+                                    </t>
+                                    <span
+                                        t-if="ribbon"
+                                        t-attf-class="o_ribbons o_not_editable #{ribbon._get_css_classes()} z-1"
+                                        t-attf-style="#{ribbon.text_color and ('color: %s; ' % ribbon.text_color)}#{ribbon.bg_color and 'background-color:' + ribbon.bg_color}"
+                                        t-att-data-ribbon-id="ribbon.id"
+                                        t-out="ribbon.name or ''"
+                                    />
+                                </div>
+                                <div class="row pt16">
+                                    <t t-if="'gallery' in draft_content">
+                                        <t
+                                            t-foreach="draft_content['gallery'][:4]"
+                                            t-as="img"
+                                        >
+                                            <div
+                                                t-if="img.get('image_1920')"
+                                                class="col-3"
+                                            >
+                                                <img
+                                                    class="img-fluid o_we_custom_image thumb-opt"
+                                                    t-att-src="image_data_uri(img['image_1920'])"
+                                                    data-resize-width="128"
+                                                    alt=""
+                                                    style="width:100%;aspect-ratio:1;object-fit:cover;border:2px solid var(--line);border-radius:10px;cursor:pointer;"
+                                                />
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <t
+                                            t-foreach="product.product_template_image_ids[:4]"
+                                            t-as="img"
+                                        >
+                                            <div class="col-3">
+                                                <img
+                                                    class="img-fluid o_we_custom_image thumb-opt"
+                                                    t-att-src="'/web/image/product.image/%s/image_128' % img.id"
+                                                    data-resize-width="128"
+                                                    alt=""
+                                                    style="width:100%;aspect-ratio:1;object-fit:cover;border:2px solid var(--line);border-radius:10px;cursor:pointer;"
+                                                />
+                                            </div>
+                                        </t>
+                                    </t>
+                                </div>
+                                <p class="o_wsv_pdp crumb" style="padding:14px 0 0;">
+                                    <a t-att-href="keep(shop_path)">
+                                    <t t-call="website_sale.all_products_link_name" />
+                                </a> /
+                                    <t t-foreach="category.parents_and_self" t-as="cat">
+                                        <a
+                                    t-att-href="keep('%s/category/%s' % (shop_path, slug(cat)))"
+                                >
+                                    <t t-out="cat.name" />
+                                </a> /
+                                    </t>
+                                    <t
+                                    t-if="'name' in draft_content"
+                                    t-out="draft_content['name']"
+                                />
+                                    <t t-else="" t-out="product.name" />
+                                </p>
+                            </div>
+                            <div class="col-lg-6 pt16 pb16 js_product js_main_product">
+                                <h1>
+                                    <t
+                                        t-if="'name' in draft_content"
+                                        t-out="draft_content['name']"
+                                    />
+                                    <t t-else="" t-out="product.name" />
+                                </h1>
+                                <div class="sub">
+                                    <t
+                                        t-if="'description_ecommerce' in draft_content"
+                                        t-out="draft_content['description_ecommerce']"
+                                    />
+                                    <t
+                                        t-else=""
+                                        t-out="product.description_ecommerce"
+                                    />
+                                </div>
+                                <div class="price">
+                                    <span class="now">
+                                        <t
+                                            t-out="combination_info['price']"
+                                            t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"
+                                        />
+                                    </span>
+                                    <span
+                                        t-if="combination_info.get('compare_list_price') and combination_info['compare_list_price'] > combination_info['price']"
+                                        class="was"
+                                    >
+                                        <t
+                                            t-out="combination_info['compare_list_price']"
+                                            t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"
+                                        />
+                                    </span>
+                                    <span
+                                        t-if="combination_info.get('discount')"
+                                        t-else=""
+                                        class="save"
+                                        t-out="combination_info['discount']"
+                                        t-options="{'widget': 'float', 'precision': 0}"
+                                    />
+                                </div>
+                                <div
+                                    t-if="draft_content.get('is_draft_preview')"
+                                    class="small text-muted fst-italic mt-1"
+                                >Draft catalogue price; the pricelist is applied on activation.</div>
+                                <div
+                                    t-if="draft_content.get('is_draft_preview') and draft_content.get('attribute_lines')"
+                                    class="o_wsv_pdp-draft-attributes mt-2"
+                                >
+                                    <div class="small text-muted">
+                                        <t
+                                            t-foreach="draft_content['attribute_lines']"
+                                            t-as="line"
+                                        >
+                                            <div><b t-out="line['attribute']" />:
+                                                <span
+                                                t-out="', '.join(line['values'])"
+                                            /></div>
+                                        </t>
+                                    </div>
+                                    <div
+                                        class="small text-muted fst-italic"
+                                    >Attributes are applied when the version is activated.</div>
+                                </div>
+                                <form
+                                    t-if="is_add_to_cart_possible and not draft_content.get('is_draft_preview')"
+                                    class="o_wsv_pdp-form"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        t-att-value="request.csrf_token()"
+                                    />
+                                    <input
+                                        type="hidden"
+                                        class="product_id"
+                                        name="product_id"
+                                        t-att-value="product_variant.id"
+                                    />
+                                    <input
+                                        type="hidden"
+                                        class="product_template_id"
+                                        name="product_template_id"
+                                        t-att-value="product.id"
+                                    />
+                                    <input
+                                        t-if="product.public_categ_ids.ids"
+                                        class="product_category_id"
+                                        type="hidden"
+                                        name="product_category_id"
+                                        t-att-value="product.public_categ_ids.ids[0]"
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="product_type"
+                                        t-att-value="product.type"
+                                    />
+                                    <t t-call="website_sale.variants">
+                                        <t t-set="ul_class" t-valuef="flex-column" />
+                                        <t t-set="parent_combination" t-value="None" />
+                                        <t
+                                            t-set="combination"
+                                            t-value="combination_info['combination']"
+                                        />
+                                    </t>
+                                    <t t-call="website_sale.cta_wrapper" />
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section
+                    class="o_wsv_pdp o_cc o_cc1 pt24 pb24 o_not_editable"
+                    data-snippet="s_title"
+                    data-name="Description"
+                >
+                    <div class="container">
+                        <div class="row mb16">
+                            <div class="col-12">
+                                <h2 style="text-align:center;">Description</h2>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-8 mx-auto">
+                                <div style="font-size:15.5px;color:#333;">
+                                    <t
+                                        t-if="'website_description' in draft_content"
+                                        t-out="draft_content['website_description']"
+                                    />
+                                    <t t-else="" t-out="product.website_description" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Emit the native product structured data (JSON-LD) on design-served
+         product pages; `product_markup_data` is only present in the design
+         render context, so this is a no-op on every other page. -->
+    <template
+        id="product_design_markup"
+        inherit_id="website.layout"
+        name="Product Design markup"
+    >
+        <xpath expr="//head" position="inside">
+            <script
+                t-if="product_markup_data"
+                type="application/ld+json"
+                t-out="product_markup_data"
+            />
+        </xpath>
+    </template>
+</odoo>
