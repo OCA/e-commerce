@@ -1,0 +1,106 @@
+// Generic product page design. Themes can override the CSS custom properties
+// to apply their own brand values without changing this module.
+
+.o_wsv_pdp {
+    --mint: #0d6efd;
+    --mint-dark: #0b5ed7;
+    --ink: #212529;
+    --paper: #ffffff;
+    --grey: #6c757d;
+    --line: #dee2e6;
+    --red: #dc3545;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    line-height: 1.55;
+}
+
+.o_wsv_pdp .crumb {
+    color: var(--grey);
+    font-size: 12.5px;
+}
+.o_wsv_pdp .crumb a {
+    color: var(--grey);
+    text-decoration: none;
+}
+.o_wsv_pdp h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-top: 6px;
+}
+.o_wsv_pdp .sub {
+    color: var(--grey);
+    font-size: 15px;
+    margin-top: 6px;
+}
+.o_wsv_pdp .price {
+    align-items: baseline;
+    display: flex;
+    gap: 12px;
+    margin: 16px 0 4px;
+}
+.o_wsv_pdp .price .now {
+    font-size: 34px;
+    font-weight: 800;
+}
+.o_wsv_pdp .price .was {
+    color: var(--grey);
+    font-size: 18px;
+    text-decoration: line-through;
+}
+.o_wsv_pdp .price .save {
+    background: var(--red);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+}
+.o_wsv_pdp h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+}
+.o_wsv_pdp .table {
+    background: #fff;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.o_wsv_pdp .table th {
+    background: #f4f2ee;
+    color: var(--grey);
+    font-size: 12.5px;
+    letter-spacing: 0.05em;
+    padding: 11px 14px;
+    text-align: left;
+    text-transform: uppercase;
+}
+.o_wsv_pdp .table td {
+    border-top: 1px solid var(--line);
+    padding: 11px 14px;
+}
+.o_wsv_pdp .table td b {
+    color: var(--mint);
+}
+.o_wsv_pdp details {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 0;
+}
+.o_wsv_pdp summary {
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    list-style: none;
+    padding: 16px 18px;
+}
+.o_wsv_pdp details p {
+    color: #444;
+    font-size: 14px;
+    padding: 0 18px 16px;
+}
