@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Heliconia Solutions Pvt. Ltd. (https://www.heliconia.io)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template
+        id="specifications_table"
+        inherit_id="website_sale.specifications_table"
+        name="Specifications Table (Published Variants)"
+    >
+        <xpath
+            expr="//tr[@t-foreach='attrib_categories[category].filtered(lambda l: len(l.value_ids) &gt; 1)']"
+            position="attributes"
+        >
+            <attribute
+                name="t-foreach"
+            >attrib_categories[category].filtered(lambda l: len(l.product_template_value_ids._only_active()) &gt; 1)</attribute>
+        </xpath>
+        <xpath expr="//t[@t-foreach='ptal.value_ids']" position="attributes">
+            <attribute
+                name="t-foreach"
+            >ptal.product_template_value_ids._only_active()</attribute>
+        </xpath>
+    </template>
+</odoo>
