@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Heliconia Solutions Pvt. Ltd. (https://www.heliconia.io)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="product_normal_form_view" model="ir.ui.view">
+        <field name="name">product.product.form.website_sale_variant_published</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="website_sale.product_normal_form_view" />
+        <field name="arch" type="xml">
+            <group name="ribbon" position="before">
+                <group string="Visibility" name="website_variant_visibility">
+                    <field name="website_published_variant" widget="boolean_toggle" />
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="product_product_tree_view" model="ir.ui.view">
+        <field name="name">product.product.list.website_sale_variant_published</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_product_tree_view" />
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field
+                    name="website_published_variant"
+                    widget="boolean_toggle"
+                    optional="show"
+                />
+            </field>
+        </field>
+    </record>
+</odoo>
