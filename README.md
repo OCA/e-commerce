@@ -24,6 +24,7 @@ addon | version | maintainers | summary
 --- | --- | --- | ---
 [website_sale_require_legal](website_sale_require_legal/) | 20.0.1.0.0 |  | Force the user to accept legal tems to buy in the web shop
 [website_sale_tax_toggle](website_sale_tax_toggle/) | 20.0.1.0.0 |  | Allow display price in Shop with or without taxes
+[website_sale_variant_published](website_sale_variant_published/) | 20.0.1.0.0 | <a href='https://github.com/BhaveshHeliconia'><img src='https://github.com/BhaveshHeliconia.png' width='32' height='32' style='border-radius:50%;' alt='BhaveshHeliconia'/></a> | Control website visibility per product variant while keeping all variants active in backend
 
 [//]: # (end addons)
 
