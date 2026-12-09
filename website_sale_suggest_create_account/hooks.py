@@ -1,5 +1,5 @@
 # Copyright (C) 2020 Alexandre Díaz - Tecnativa S.L.
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
+# License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl.html).
 from odoo.tools import config
 
 
@@ -12,5 +12,5 @@ def post_init_hook(env):
     # For the user it has no impact (only more customizable options in the website)
     # For CI/CD avoids problems testing modules that removes/positioning elements
     # that other modules uses in their tests.
-    if config["test_enable"] or config["test_file"]:
+    if config["test_enable"]:
         env.ref("website_sale_suggest_create_account.navigation_buttons").active = False
