@@ -1,6 +1,7 @@
 # Copyright 2022 Tecnativa - David Vidal
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo import fields, models
+from odoo.http import request
 from odoo.tools import config
 
 
@@ -70,3 +71,15 @@ class ProductTemplate(models.Model):
         ):
             return show_price
         return show_price and super()._website_show_quick_add()
+
+    def _website_price_hidden(self):
+        """Return whether the current website visitor must not see the price."""
+        self.ensure_one()
+        if not request:
+            return False
+        website = self.env["website"].get_current_website()
+        return not website.website_show_price or self.website_hide_price
+
+    def _website_hide_price_blocks_cart(self):
+        """Return whether a hidden price prevents adding the product to the cart."""
+        return self._website_price_hidden()

@@ -13,3 +13,5 @@
 * `Sodexis <https://sodexis.com>`:
 
   * Karthik <karthik@sodexis.com>
+
+* Alberto Carollo
