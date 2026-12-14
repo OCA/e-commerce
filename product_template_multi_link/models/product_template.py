@@ -29,10 +29,12 @@ class ProductTemplate(models.Model):
             ("right_product_tmpl_id", "in", self.ids),
         ]
         links = link_model.search(domain)
-        links_by_product_id = defaultdict(set)
+        # a dict per product keeps the order of the search (sequence, ...) while
+        # still avoiding duplicates (a link with the same template on both sides)
+        links_by_product_id = defaultdict(dict)
         for link in links:
-            links_by_product_id[link.left_product_tmpl_id.id].add(link.id)
-            links_by_product_id[link.right_product_tmpl_id.id].add(link.id)
+            links_by_product_id[link.left_product_tmpl_id.id][link.id] = None
+            links_by_product_id[link.right_product_tmpl_id.id][link.id] = None
         for record in self:
             record.product_template_link_ids = self.env["product.template.link"].browse(
                 list(links_by_product_id[record.id])
