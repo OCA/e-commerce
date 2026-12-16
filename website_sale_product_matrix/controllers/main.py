@@ -57,7 +57,11 @@ class WebsiteSaleProductMatrixConfigurator(WebsiteSaleProductConfiguratorControl
         matrix = self._get_product_matrix(product_template)
         html = request.env["ir.ui.view"]._render_template(
             "website_sale_product_matrix.product_matrix",
-            {"product_matrix": matrix, "product_configurator": True},
+            {
+                "product_matrix": matrix,
+                "product_configurator": True,
+                "product": product_template,
+            },
         )
         return {"html": html, "matrix": matrix["matrix"]}
 
