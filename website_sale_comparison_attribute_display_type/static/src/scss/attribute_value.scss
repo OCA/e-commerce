@@ -1,0 +1,11 @@
+// Keep the rows of the specifications about as high as a line of text
+.o_wsale_attribute_value_image {
+    max-height: 2rem;
+    max-width: 4rem;
+}
+
+// Not a selector: drop the hover highlight of the shop's swatches
+.css_attribute_color.o_wsale_attribute_value_color:hover {
+    --o-wsale-attribute-color-border-color: initial;
+    box-shadow: none;
+}
