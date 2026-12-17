@@ -55,6 +55,7 @@ msgid "Cross Selling"
 msgstr "Vente Croisée"
 
 #. module: product_template_multi_link
+#: model:ir.model.fields,field_description:product_template_multi_link.field_product_template__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link_type__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__display_name
@@ -62,11 +63,7 @@ msgid "Display Name"
 msgstr "Nom affiché"
 
 #. module: product_template_multi_link
-#: model_terms:ir.ui.view,arch_db:product_template_multi_link.product_template_link__search
-msgid "Group By"
-msgstr "Grouper par"
-
-#. module: product_template_multi_link
+#: model:ir.model.fields,field_description:product_template_multi_link.field_product_template__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link_type__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__id
@@ -145,11 +142,6 @@ msgid "Linked Product"
 msgstr "Article lié"
 
 #. module: product_template_multi_link
-#: model:product.template.link.type,inverse_name:product_template_multi_link.product_template_link_type_demo_range
-msgid "Lower Range"
-msgstr "Gamme inférieure"
-
-#. module: product_template_multi_link
 #: model:ir.actions.act_window,name:product_template_multi_link.product_template_linker_action
 msgid "Manage Product Links"
 msgstr "Gérer les liens des produits"
@@ -175,10 +167,8 @@ msgstr "Nom"
 #: code:addons/product_template_multi_link/models/product_template_link.py:0
 msgid ""
 "Only one link with the same type is allowed between 2 products. \n"
-" %s"
+" %(descriptions)s"
 msgstr ""
-"Un seul lien avec le même type est permis entre 2 produits. \n"
-" %s"
 
 #. module: product_template_multi_link
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__operation_type
@@ -317,15 +307,26 @@ msgid "Up Selling"
 msgstr "Montée en gamme"
 
 #. module: product_template_multi_link
-#: model:product.template.link.type,name:product_template_multi_link.product_template_link_type_demo_range
-msgid "Upper Range"
-msgstr "Gamme supérieure"
-
-#. module: product_template_multi_link
 #. odoo-python
 #: code:addons/product_template_multi_link/models/product_template_link.py:0
 msgid "You can only create a link between 2 different products"
 msgstr "Vous pouvez uniquement créer un lien entre 2 produits différents"
+
+#~ msgid "Group By"
+#~ msgstr "Grouper par"
+
+#~ msgid "Lower Range"
+#~ msgstr "Gamme inférieure"
+
+#~ msgid ""
+#~ "Only one link with the same type is allowed between 2 products. \n"
+#~ " %s"
+#~ msgstr ""
+#~ "Un seul lien avec le même type est permis entre 2 produits. \n"
+#~ " %s"
+
+#~ msgid "Upper Range"
+#~ msgstr "Gamme supérieure"
 
 #~ msgid "Last Modified on"
 #~ msgstr "Dernière Modification le"

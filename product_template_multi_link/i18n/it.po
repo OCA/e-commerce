@@ -55,6 +55,7 @@ msgid "Cross Selling"
 msgstr "Cross selling"
 
 #. module: product_template_multi_link
+#: model:ir.model.fields,field_description:product_template_multi_link.field_product_template__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link_type__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__display_name
@@ -62,11 +63,7 @@ msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #. module: product_template_multi_link
-#: model_terms:ir.ui.view,arch_db:product_template_multi_link.product_template_link__search
-msgid "Group By"
-msgstr "Raggruppa per"
-
-#. module: product_template_multi_link
+#: model:ir.model.fields,field_description:product_template_multi_link.field_product_template__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link_type__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__id
@@ -145,11 +142,6 @@ msgid "Linked Product"
 msgstr "Prodotto collegato"
 
 #. module: product_template_multi_link
-#: model:product.template.link.type,inverse_name:product_template_multi_link.product_template_link_type_demo_range
-msgid "Lower Range"
-msgstr "Intervallo inferiore"
-
-#. module: product_template_multi_link
 #: model:ir.actions.act_window,name:product_template_multi_link.product_template_linker_action
 msgid "Manage Product Links"
 msgstr "Gestione collegamenti prodotto"
@@ -175,10 +167,8 @@ msgstr "Nome"
 #: code:addons/product_template_multi_link/models/product_template_link.py:0
 msgid ""
 "Only one link with the same type is allowed between 2 products. \n"
-" %s"
+" %(descriptions)s"
 msgstr ""
-"È consentito solo un collegamento con lo stesso tipo tra due prodotti. \n"
-" %s"
 
 #. module: product_template_multi_link
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__operation_type
@@ -291,7 +281,8 @@ msgstr "Codice tecnico (inverso)"
 #. module: product_template_multi_link
 #: model:ir.model.fields,help:product_template_multi_link.field_product_template_link_type__is_symmetric
 msgid "The relation meaning is the same from each side of the relation"
-msgstr "Il significato della relazione è lo stesso in ogni lato della relazione"
+msgstr ""
+"Il significato della relazione è lo stesso in ogni lato della relazione"
 
 #. module: product_template_multi_link
 #: model:ir.model.fields,help:product_template_multi_link.field_product_template_link_type__code
@@ -315,15 +306,26 @@ msgid "Up Selling"
 msgstr "Up selling"
 
 #. module: product_template_multi_link
-#: model:product.template.link.type,name:product_template_multi_link.product_template_link_type_demo_range
-msgid "Upper Range"
-msgstr "Intervallo superiore"
-
-#. module: product_template_multi_link
 #. odoo-python
 #: code:addons/product_template_multi_link/models/product_template_link.py:0
 msgid "You can only create a link between 2 different products"
 msgstr "Si può creare un collegamento tra due prodotti differenti"
+
+#~ msgid "Group By"
+#~ msgstr "Raggruppa per"
+
+#~ msgid "Lower Range"
+#~ msgstr "Intervallo inferiore"
+
+#~ msgid ""
+#~ "Only one link with the same type is allowed between 2 products. \n"
+#~ " %s"
+#~ msgstr ""
+#~ "È consentito solo un collegamento con lo stesso tipo tra due prodotti. \n"
+#~ " %s"
+
+#~ msgid "Upper Range"
+#~ msgstr "Intervallo superiore"
 
 #~ msgid "Last Modified on"
 #~ msgstr "Ultima modifica il"

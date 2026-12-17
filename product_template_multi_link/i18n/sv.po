@@ -55,6 +55,7 @@ msgid "Cross Selling"
 msgstr ""
 
 #. module: product_template_multi_link
+#: model:ir.model.fields,field_description:product_template_multi_link.field_product_template__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link_type__display_name
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__display_name
@@ -62,11 +63,7 @@ msgid "Display Name"
 msgstr "Visa namn"
 
 #. module: product_template_multi_link
-#: model_terms:ir.ui.view,arch_db:product_template_multi_link.product_template_link__search
-msgid "Group By"
-msgstr ""
-
-#. module: product_template_multi_link
+#: model:ir.model.fields,field_description:product_template_multi_link.field_product_template__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_link_type__id
 #: model:ir.model.fields,field_description:product_template_multi_link.field_product_template_linker__id
@@ -145,11 +142,6 @@ msgid "Linked Product"
 msgstr ""
 
 #. module: product_template_multi_link
-#: model:product.template.link.type,inverse_name:product_template_multi_link.product_template_link_type_demo_range
-msgid "Lower Range"
-msgstr ""
-
-#. module: product_template_multi_link
 #: model:ir.actions.act_window,name:product_template_multi_link.product_template_linker_action
 msgid "Manage Product Links"
 msgstr ""
@@ -175,7 +167,7 @@ msgstr ""
 #: code:addons/product_template_multi_link/models/product_template_link.py:0
 msgid ""
 "Only one link with the same type is allowed between 2 products. \n"
-" %s"
+" %(descriptions)s"
 msgstr ""
 
 #. module: product_template_multi_link
@@ -305,11 +297,6 @@ msgstr ""
 #: model:product.template.link.type,inverse_name:product_template_multi_link.product_template_link_type_up_selling
 #: model:product.template.link.type,name:product_template_multi_link.product_template_link_type_up_selling
 msgid "Up Selling"
-msgstr ""
-
-#. module: product_template_multi_link
-#: model:product.template.link.type,name:product_template_multi_link.product_template_link_type_demo_range
-msgid "Upper Range"
 msgstr ""
 
 #. module: product_template_multi_link
