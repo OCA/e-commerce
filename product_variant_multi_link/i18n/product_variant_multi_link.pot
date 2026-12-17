@@ -77,9 +77,3 @@ msgstr ""
 #: model:ir.model.fields,field_description:product_variant_multi_link.field_product_product__product_product_link_count
 msgid "Variants Links Count"
 msgstr ""
-
-#. module: product_variant_multi_link
-#. odoo-python
-#: code:addons/product_variant_multi_link/models/product_product.py:0
-msgid "left_product_id"
-msgstr ""
