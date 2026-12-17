@@ -3,12 +3,9 @@
      License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
 <odoo>
     <template id="tax_toggle_template">
-        <t
-            t-set="taxed"
-            t-value="request.session.get('tax_toggle_taxed', request.env.user.with_context(skip_tax_toggle_check=True).has_group('account.group_show_line_subtotals_tax_included'))"
-        />
+        <t t-set="taxed" t-value="request.session.get('tax_toggle_taxed')" />
         <div class="js_tax_toggle_management" data-controller="/website/tax_toggle">
-            <label class="form-check form-switch mb-0 js_tax_toggle_btn">
+            <label class="form-check form-switch js_tax_toggle_btn">
                 <input
                     class="form-check-input"
                     type="checkbox"
@@ -26,13 +23,9 @@
         name="Taxes toggle"
         priority="999"
     >
-        <xpath expr="//div[hasclass('products_header')]" position="after">
-            <div class="row mt16 mb0">
-                <div class="col">
-                    <div class="pull-right">
-                        <t t-call="website_sale_tax_toggle.tax_toggle_template" />
-                    </div>
-                </div>
+        <xpath expr="//header[@id='o_wsale_products_header']" position="after">
+            <div class="d-flex justify-content-end mb-3">
+                <t t-call="website_sale_tax_toggle.tax_toggle_template" />
             </div>
         </xpath>
     </template>
@@ -43,8 +36,10 @@
         name="Taxes toggle"
         priority="999"
     >
-        <xpath expr="//t[@t-call='website_sale.product_price']" position="before">
-            <t t-call="website_sale_tax_toggle.tax_toggle_template" />
+        <xpath expr="//form/t[@t-call='website_sale.product_title']" position="after">
+            <div class="mb-3">
+                <t t-call="website_sale_tax_toggle.tax_toggle_template" />
+            </div>
         </xpath>
     </template>
 </odoo>

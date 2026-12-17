@@ -5,7 +5,7 @@ from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
 
-from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+from odoo.addons.base.tests.common import DISABLED_MAIL_CONTEXT
 from odoo.addons.website_sale.tests.common import MockRequest
 
 
@@ -18,7 +18,7 @@ class WebsiteSaleTaxesToggleHttpCase(HttpCase):
             context=dict(
                 cls.env.context,
                 test_website_sale_tax_toggle=True,
-                **DISABLED_MAIL_CREATE_CONTEXT,
+                **DISABLED_MAIL_CONTEXT,
             )
         )
         # Get company for Mitchel Admin user
@@ -66,9 +66,12 @@ class WebsiteSaleTaxesToggleHttpCase(HttpCase):
                     with MockRequest(self.env, website=self.website) as request:
                         request.session["tax_toggle_taxed"] = show_tax
                         request.fiscal_position = self.env["account.fiscal.position"]
-                        price = product._apply_taxes_to_price(
+                        price = self.product_template._apply_taxes_to_price(
                             750.0,
                             self.website.currency_id,
+                            product.taxes_id,
+                            product.taxes_id,
+                            product,
                             website=self.website,
                         )
                     self.assertAlmostEqual(price, expected, places=2)
@@ -78,7 +81,7 @@ class WebsiteSaleTaxesToggleHttpCase(HttpCase):
         fiscal_position = self.env["account.fiscal.position"].create(
             {"name": "Tax toggle fiscal position"}
         )
-        self.tax.copy(
+        mapped_tax = self.tax.copy(
             {
                 "name": "Mapped tax",
                 "amount": 5,
@@ -94,6 +97,9 @@ class WebsiteSaleTaxesToggleHttpCase(HttpCase):
                     price = self.product_template._apply_taxes_to_price(
                         750.0,
                         self.website.currency_id,
+                        self.tax,
+                        mapped_tax,
+                        self.product_template,
                         website=self.website,
                     )
                 self.assertAlmostEqual(price, expected, places=2)
@@ -105,6 +111,9 @@ class WebsiteSaleTaxesToggleHttpCase(HttpCase):
             price = self.product_template._apply_taxes_to_price(
                 750.0,
                 self.website.currency_id,
+                self.product_template.taxes_id,
+                self.product_template.taxes_id,
+                self.product_template,
                 website=self.website,
             )
         self.assertEqual(price, 750.0)

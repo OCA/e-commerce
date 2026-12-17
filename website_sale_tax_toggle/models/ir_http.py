@@ -12,6 +12,6 @@ class Http(models.AbstractModel):
         res = super()._frontend_pre_dispatch()
         if request.session.get("tax_toggle_taxed") is None:
             request.session["tax_toggle_taxed"] = (
-                request.env.website.tax_display == "tax_included"
+                request.website.show_line_subtotals_tax_selection == "tax_included"
             )
         return res
