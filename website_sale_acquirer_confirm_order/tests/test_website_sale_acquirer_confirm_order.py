@@ -1,6 +1,8 @@
 # Copyright 2025 Tecnativa - Pilar Vargas
 # Copyright 2026 Tecnativa - Sergio Teruel
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
@@ -98,6 +100,15 @@ class TestPaymentTransactionConfirmOrder(BaseCommon):
         tx._handle_notification_data("custom", {"reference": tx.reference})
         return order, tx
 
+    def _checkout_capturing_mails(self):
+        with patch.object(
+            type(self.env["sale.order"]),
+            "_send_order_notification_mail",
+            autospec=True,
+        ) as send_mail:
+            order, _tx = self._checkout_with_transfer()
+        return order, [call.args[1] for call in send_mail.call_args_list]
+
     def test_confirm_order_without_reaching_confirmation_page(self):
         """The customer leaves before /shop/confirmation: setting the transaction
         pending confirms the order."""
@@ -110,3 +121,16 @@ class TestPaymentTransactionConfirmOrder(BaseCommon):
         order, tx = self._checkout_with_transfer()
         self.assertEqual(tx.state, "pending")
         self.assertEqual(order.state, "sent")
+
+    def test_confirm_order_sends_confirmation_mail(self):
+        """The customer gets the order confirmation, not the email saying the order
+        will be confirmed once the payment is received."""
+        order, templates = self._checkout_capturing_mails()
+        self.assertEqual(templates, [order._get_confirmation_template()])
+
+    def test_no_confirm_order_sends_payment_mail(self):
+        self.provider.confirm_order = False
+        _order, templates = self._checkout_capturing_mails()
+        self.assertEqual(
+            templates, [self.env.ref("sale.mail_template_sale_payment_executed")]
+        )

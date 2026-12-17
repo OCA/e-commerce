@@ -1,5 +1,7 @@
 # Copyright 2026 Binhex - Edilio Escalona Almira
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.http import root
 from odoo.tests import tagged
@@ -38,6 +40,16 @@ class TestShopPaymentConfirmation(PaymentHttpCommon):
         response = self._open_confirmation_page()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.order.state, "sale")
+
+    def test_confirmation_page_sends_confirmation_mail(self):
+        with patch.object(
+            type(self.env["sale.order"]),
+            "_send_order_notification_mail",
+            autospec=True,
+        ) as send_mail:
+            self._open_confirmation_page()
+        templates = [call.args[1] for call in send_mail.call_args_list]
+        self.assertEqual(templates, [self.order._get_confirmation_template()])
 
     def test_confirmation_page_with_cancelled_order(self):
         """Coming back to the confirmation page with a cancelled order in the
