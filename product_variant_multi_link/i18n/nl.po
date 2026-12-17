@@ -29,24 +29,18 @@ msgid "ID"
 msgstr ""
 
 #. module: product_variant_multi_link
-#: model:ir.model.fields,field_description:product_variant_multi_link.field_product_product____last_update
-#: model:ir.model.fields,field_description:product_variant_multi_link.field_product_template_link____last_update
-msgid "Last Modified on"
-msgstr ""
-
-#. module: product_variant_multi_link
 #: model:ir.model.fields,field_description:product_variant_multi_link.field_product_template_link__right_product_id
 msgid "Linked Variant"
 msgstr "Gelinkte variant"
 
 #. module: product_variant_multi_link
-#: model:ir.model,name:product_variant_multi_link.model_product_product
-msgid "Product"
-msgstr "Product"
-
-#. module: product_variant_multi_link
 #: model_terms:ir.ui.view,arch_db:product_variant_multi_link.product_product_form_inherit_multilinks
 msgid "Product Links"
+msgstr ""
+
+#. module: product_variant_multi_link
+#: model:ir.model,name:product_variant_multi_link.model_product_product
+msgid "Product Variant"
 msgstr ""
 
 #. module: product_variant_multi_link
@@ -60,9 +54,9 @@ msgid "Product link"
 msgstr "Product link"
 
 #. module: product_variant_multi_link
+#. odoo-python
 #: code:addons/product_variant_multi_link/models/product_product.py:0
 #: model_terms:ir.ui.view,arch_db:product_variant_multi_link.product_product_form_inherit_multilinks
-#, python-format
 msgid "Product links"
 msgstr ""
 
@@ -72,8 +66,8 @@ msgid "Source Variant"
 msgstr "Bron variant"
 
 #. module: product_variant_multi_link
+#. odoo-python
 #: code:addons/product_variant_multi_link/models/product_template_link.py:0
-#, python-format
 msgid "Source and target variants are required!"
 msgstr "Bron en doel variant zijn benodigd!"
 
@@ -86,3 +80,6 @@ msgstr "Variant"
 #: model:ir.model.fields,field_description:product_variant_multi_link.field_product_product__product_product_link_count
 msgid "Variants Links Count"
 msgstr ""
+
+#~ msgid "Product"
+#~ msgstr "Product"
