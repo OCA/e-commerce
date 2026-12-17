@@ -4,7 +4,7 @@
 from odoo.fields import Command
 from odoo.tests.common import HttpCase, tagged
 
-from odoo.addons.base.tests.common import DISABLED_MAIL_CONTEXT
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
 
 
 @tagged("post_install", "-at_install")
@@ -12,20 +12,30 @@ class UICase(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CONTEXT))
+        cls.website = cls.env.company.website_id
+        if not cls.website:
+            cls.website = cls.env["website"].create(
+                {"name": "Test Website", "company_id": cls.env.company.id}
+            )
+        cls.env = cls.env(
+            context=dict(
+                cls.env.context,
+                website_id=cls.website.id,
+                **DISABLED_MAIL_CREATE_CONTEXT,
+            )
+        )
         # Create and select a pricelist
         # to make tests pass no matter what l10n package is enabled
-        website = cls.env["website"].get_current_website()
         pricelist = cls.env["product.pricelist"].create(
             {
                 "name": "website_sale_b2x_alt_price public",
-                "currency_id": website.user_id.company_id.currency_id.id,
+                "currency_id": cls.website.user_id.company_id.currency_id.id,
                 "selectable": True,
             }
         )
-        website.user_id.property_product_pricelist = pricelist
+        cls.website.user_id.partner_id.property_product_pricelist = pricelist
         admin = cls.env.ref("base.user_admin")
-        admin.property_product_pricelist = pricelist
+        admin.partner_id.property_product_pricelist = pricelist
         # Create some demo taxes
         cls.tax_group_22 = cls.env["account.tax.group"].create(
             {"name": "Tax group 22%"}
@@ -131,8 +141,8 @@ class UICase(HttpCase):
                     Command.create(
                         {
                             "applied_on": "3_global",
-                            "compute_price": "percentage",
-                            "percent_price": 10,
+                            "compute_price": "discount",
+                            "price_discount": 10,
                         },
                     ),
                 ],
