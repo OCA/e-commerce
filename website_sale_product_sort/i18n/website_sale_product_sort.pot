@@ -92,33 +92,3 @@ msgstr ""
 #: model:ir.model,name:website_sale_product_sort.model_website
 msgid "Website"
 msgstr ""
-
-#. module: website_sale_product_sort
-#. odoo-python
-#: code:addons/website_sale_product_sort/models/website.py:0
-msgid "create_date desc"
-msgstr ""
-
-#. module: website_sale_product_sort
-#. odoo-python
-#: code:addons/website_sale_product_sort/models/website.py:0
-msgid "list_price asc"
-msgstr ""
-
-#. module: website_sale_product_sort
-#. odoo-python
-#: code:addons/website_sale_product_sort/models/website.py:0
-msgid "list_price desc"
-msgstr ""
-
-#. module: website_sale_product_sort
-#. odoo-python
-#: code:addons/website_sale_product_sort/models/website.py:0
-msgid "name asc"
-msgstr ""
-
-#. module: website_sale_product_sort
-#. odoo-python
-#: code:addons/website_sale_product_sort/models/website.py:0
-msgid "name desc"
-msgstr ""
