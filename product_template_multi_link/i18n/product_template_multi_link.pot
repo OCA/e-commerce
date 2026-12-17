@@ -297,9 +297,3 @@ msgstr ""
 #: code:addons/product_template_multi_link/models/product_template_link.py:0
 msgid "You can only create a link between 2 different products"
 msgstr ""
-
-#. module: product_template_multi_link
-#. odoo-python
-#: code:addons/product_template_multi_link/models/product_template.py:0
-msgid "left_product_tmpl_id"
-msgstr ""
