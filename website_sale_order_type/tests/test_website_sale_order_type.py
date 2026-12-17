@@ -1,6 +1,6 @@
 # Copyright 2018 Simone Rubino - Agile Business Group
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-import odoo
+from odoo.http.session import session_store
 from odoo.tests import HttpCase, RecordCapturer, tagged
 
 
@@ -84,7 +84,7 @@ class TestFrontend(HttpCase):
         self.website.sale_type_id = False
         self.partner.sale_type = self.sale_type
         admin = self.env.ref("base.user_admin")
-        website = self.env["website"].get_current_website().with_user(admin)
+        website = self.env.ref("website.default_website").with_user(admin)
 
         pricelists = website.get_pricelist_available()
 
@@ -119,7 +119,7 @@ class TestFrontend(HttpCase):
         self.partner.sale_type = False
         self.website.sale_type_id = self.sale_type
         admin = self.env.ref("base.user_admin")
-        website = self.env["website"].get_current_website().with_user(admin)
+        website = self.env.ref("website.default_website").with_user(admin)
 
         pricelists = website.get_pricelist_available()
 
@@ -168,7 +168,7 @@ class TestFrontend(HttpCase):
         # The cart of the anonymous session is kept on login
         self.authenticate("admin", "admin")
         self.session["sale_order_id"] = order.id
-        odoo.http.root.session_store.save(self.session)
+        session_store().save(self.session)
         self.url_open("/shop/cart")
         self.assertEqual(order.partner_id, self.partner)
         self.assertEqual(order.type_id, self.sale_type)
