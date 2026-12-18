@@ -7,12 +7,13 @@ registry.category("web_tour.tours").add("test_assortment_with_no_show", {
     url: "/shop",
     steps: () => [
         {
-            trigger:
-                ".o_wsale_product_grid_wrapper:not(:has(a:contains('Test Product 1')))",
+            content: "The shop shows products",
+            trigger: "#products_grid .oe_product_cart",
         },
         {
-            trigger: "a[href='/shop']",
-            run: "click",
+            content: "The product excluded by the assortment is not shown",
+            trigger:
+                "#products_grid:not(:has(.oe_product_cart:contains(Test Product 1)))",
         },
     ],
 });

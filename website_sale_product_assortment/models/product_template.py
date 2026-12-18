@@ -9,7 +9,7 @@ class ProductTemplate(models.Model):
     @api.model
     def get_product_assortment_restriction_info(self, product_ids):
         partner = self.env.user.partner_id
-        website = self.env["website"].get_current_website()
+        website = self.env.website
         assortments = (
             self.env["ir.filters"]
             .sudo()
@@ -37,19 +37,23 @@ class ProductTemplate(models.Model):
         self,
         combination=False,
         product_id=False,
-        add_qty=1,
-        parent_combination=False,
+        add_qty=1.0,
+        uom_id=False,
         only_template=False,
+        pricelist=None,
+        fiscal_position=None,
     ):
         res = super()._get_combination_info(
             combination=combination,
             product_id=product_id,
             add_qty=add_qty,
-            parent_combination=parent_combination,
+            uom_id=uom_id,
             only_template=only_template,
+            pricelist=pricelist,
+            fiscal_position=fiscal_position,
         )
         product_res_id = res["product_id"]
-        if self.env.context.get("website_id") and not only_template and product_res_id:
+        if self.env.website and not only_template and product_res_id:
             not_allowed_product_dict = self.get_product_assortment_restriction_info(
                 [product_res_id]
             )

@@ -3,7 +3,7 @@
 {
     "name": "eCommerce product assortment",
     "summary": "Use product assortments to display products available on e-commerce.",
-    "version": "18.0.1.1.1",
+    "version": "20.0.1.0.0",
     "development_status": "Beta",
     "license": "AGPL-3",
     "category": "Website",
@@ -12,12 +12,14 @@
     "maintainers": ["CarlosRoca13"],
     "installable": True,
     "depends": ["product_assortment", "website_sale"],
-    "data": ["views/ir_filters_views.xml"],
+    "data": [
+        "views/ir_filters_views.xml",
+        "views/website_sale_templates.xml",
+    ],
     "assets": {
         "web.assets_frontend": [
             "website_sale_product_assortment/static/src/xml/*.xml",
-            "website_sale_product_assortment/static/src/js/variant_mixin.esm.js",
-            "website_sale_product_assortment/static/src/js/assortment_list_preview.esm.js",
+            "website_sale_product_assortment/static/src/interactions/*.esm.js",
         ],
         "web.assets_tests": [
             "website_sale_product_assortment/static/src/js/no_purchase_tour.esm.js",

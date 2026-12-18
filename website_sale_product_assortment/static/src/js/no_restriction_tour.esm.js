@@ -1,31 +1,23 @@
 /* Copyright 2024 Tecnativa - Carlos Roca
  * License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html) */
 
+import * as tourUtils from "@website_sale/js/tours/tour_utils";
 import {registry} from "@web/core/registry";
 
 registry.category("web_tour.tours").add("test_assortment_with_no_restriction", {
     url: "/shop",
     steps: () => [
         {
-            trigger: "a:contains('Test Product 1')",
-            run: "click",
+            content: "The product is not flagged as unavailable",
+            trigger:
+                ".oe_product_cart:contains(Test Product 1):not(:has([id^='message_unavailable_']))",
         },
-        {
-            trigger: "a#add_to_cart",
-            run: "click",
-        },
-        {
-            trigger: "sup.my_cart_quantity:contains('1')",
-        },
-        {
-            trigger: "a[href='/shop/cart']",
-            run: "click",
-        },
-        {
-            trigger: "input.js_quantity[value='1']",
-        },
-        {
-            trigger: "a:contains('Test Product 1')",
-        },
+        ...tourUtils.addToCart({
+            productName: "Test Product 1",
+            search: false,
+            expectUnloadPage: true,
+        }),
+        tourUtils.goToCart(),
+        ...tourUtils.assertCartContains({productName: "Test Product 1"}),
     ],
 });

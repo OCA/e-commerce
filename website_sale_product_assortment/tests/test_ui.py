@@ -62,3 +62,19 @@ class TestUI(HttpCase):
             }
         )
         self.start_tour("/shop", "test_assortment_with_no_purchase", login="admin")
+
+    def test_04_no_show_product_page(self):
+        partner_admin = self.env.ref("base.partner_admin")
+        self.env["ir.filters"].create(
+            {
+                "name": "Test Assortment",
+                "model_id": "product.product",
+                "is_assortment": True,
+                "domain": [("id", "!=", self.product.product_variant_id.id)],
+                "partner_domain": f"[('id', '=', {partner_admin.id})]",
+                "website_availability": "no_show",
+            }
+        )
+        self.authenticate("admin", "admin")
+        response = self.url_open(self.product.website_url)
+        self.assertEqual(response.status_code, 404)

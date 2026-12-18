@@ -9,7 +9,8 @@
             class="text-danger mt-3"
         >
             <i
-                class="fa fa-exclamation-triangle me-1"
+                class="oi me-1"
+                data-icon="warning"
                 role="img"
                 aria-label="Warning"
                 title="Warning"

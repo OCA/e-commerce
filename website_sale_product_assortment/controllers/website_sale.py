@@ -2,17 +2,17 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 from werkzeug.exceptions import NotFound
 
-from odoo.http import request, route
+from odoo.http import route
 
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 
 
 class WebsiteSale(WebsiteSale):
     def _get_products_allowed(self):
-        partner = request.env.user.partner_id
-        website_id = request.website.id
+        partner = self.env.user.partner_id
+        website_id = self.env.website.id
         assortments = (
-            request.env["ir.filters"]
+            self.env["ir.filters"]
             .sudo()
             .search(
                 [
@@ -39,37 +39,21 @@ class WebsiteSale(WebsiteSale):
         return allowed_product_ids, assortment_restriction
 
     @route()
-    def product(self, product, category="", search="", **kwargs):
+    def product(self, product, **kwargs):
         """Overriding product method to avoid accessing to product sheet when the
         product assortments prevent to show them.
         """
         allowed_product_ids, assortment_restriction = self._get_products_allowed()
-        if assortment_restriction:
-            if len(set(product.product_variant_ids.ids) & allowed_product_ids) == 0:
-                raise NotFound()
-        return super().product(product, category=category, search=search, **kwargs)
+        if assortment_restriction and not (
+            set(product.product_variant_ids.ids) & allowed_product_ids
+        ):
+            raise NotFound()
+        return super().product(product, **kwargs)
 
-    def _get_search_options(
-        self,
-        category=None,
-        attrib_values=None,
-        pricelist=None,
-        min_price=0.0,
-        max_price=0.0,
-        conversion_rate=1,
-        **post,
-    ):
+    def _get_search_options(self, **kwargs):
         """Overriding _get_search_options method to avoid show product templates that
         has all their variants not allowed to be shown."""
-        res = super()._get_search_options(
-            category=category,
-            attrib_values=attrib_values,
-            pricelist=pricelist,
-            min_price=min_price,
-            max_price=max_price,
-            conversion_rate=conversion_rate,
-            **post,
-        )
+        res = super()._get_search_options(**kwargs)
         allowed_product_ids, assortment_restriction = self._get_products_allowed()
         if assortment_restriction:
             res["allowed_product_domain"] = [
