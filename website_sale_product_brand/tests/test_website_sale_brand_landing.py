@@ -106,3 +106,64 @@ class TestWebsiteSaleBrandLandingHttp(HttpCase):
         )
         self.assertIn("/shop/brand/", response.url)
         self.assertIn("search=test", response.url)
+
+    def test_brands_page(self):
+        self.authenticate(None, None)
+        response = self.url_open("/page/product_brands")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Visible Brand", response.text)
+        self.assertNotIn("Hidden Brand", response.text)
+        self.assertNotIn("Other Website Brand", response.text)
+
+    def test_brand_in_search_autocomplete(self):
+        self.authenticate(None, None)
+        result = self.make_jsonrpc_request(
+            "/website/snippet/autocomplete",
+            {
+                "search_type": "products",
+                "term": "Visible",
+                "options": {"displayImage": True, "displayDescription": False},
+            },
+        )
+        brands = result["results"]["product_brand"]
+        self.assertEqual(brands["groupName"], "Brands")
+        self.assertEqual(
+            [brand["website_url"] for brand in brands["data"]],
+            [self.brand_visible.website_url],
+        )
+
+    def test_brand_landing_page_filters(self):
+        """The filters of a brand landing page reload that page."""
+        attribute = self.env["product.attribute"].create(
+            {
+                "name": "Landing Color",
+                "display_type": "radio",
+                "create_variant": "no_variant",
+                "value_ids": [
+                    Command.create({"name": "Landing Red"}),
+                    Command.create({"name": "Landing Blue"}),
+                ],
+            }
+        )
+        self.Product.create(
+            {
+                "name": "Brand Product With Colors",
+                "website_published": True,
+                "sale_ok": True,
+                "product_brand_id": self.brand_visible.id,
+                "attribute_line_ids": [
+                    Command.create(
+                        {
+                            "attribute_id": attribute.id,
+                            "value_ids": [Command.set(attribute.value_ids.ids)],
+                        }
+                    )
+                ],
+            }
+        )
+        self.env["website"].browse(1).with_context(website_id=1).viewref(
+            "website_sale.products_attributes"
+        ).active = True
+        self.start_tour(
+            self.brand_visible.website_url, "website_sale_product_brand_landing_filter"
+        )

@@ -7,11 +7,9 @@ from odoo import http
 from odoo.fields import Domain
 from odoo.http import request
 
+from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website_sale.const import SHOP_PATH
-from odoo.addons.website_sale.controllers.main import (
-    QueryURL,
-)
 from odoo.addons.website_sale.controllers.main import (
     WebsiteSale as WebsiteSaleBase,
 )
@@ -33,11 +31,11 @@ class WebsiteSale(WebsiteSaleBase):
         brand_id = int(brand_value) if str(brand_value).isdigit() else None
         if not brand_id:
             return request.env["product.brand"]
-        return request.env["product.brand"].browse(brand_id)
+        return request.env["product.brand"].browse(brand_id).exists()
 
     def _get_brand_from_slug(self, brand_slug):
         brand_id = request.env["ir.http"]._unslug(brand_slug)[1]
-        return request.env["product.brand"].browse(brand_id)
+        return request.env["product.brand"].browse(brand_id).exists()
 
     def _get_current_brand(self):
         return getattr(request, "_website_sale_brand", request.env["product.brand"])
@@ -52,10 +50,10 @@ class WebsiteSale(WebsiteSaleBase):
     def _brand_visible_on_website(self, brand):
         if not (brand and brand.website_published):
             return False
-        return brand.can_access_from_current_website()
+        return brand.website_id.id in (False, request.env.website.id)
 
     def sitemap_brands(env, rule, qs):
-        website = env["website"].get_current_website()
+        website = env.website
         if website and website.ecommerce_access == "logged_in" and not qs:
             return
 
@@ -66,15 +64,6 @@ class WebsiteSale(WebsiteSaleBase):
             loc = f"{SHOP_PATH}/brand/{env['ir.http']._slug(brand)}"
             if not qs or qs.lower() in loc:
                 yield {"loc": loc}
-
-    def _get_shop_path(self, category=None, page=0):
-        path = WebsiteSaleBase._get_shop_path(category=category, page=page)
-        brand = self._get_current_brand()
-        if brand:
-            path = f"{SHOP_PATH}/brand/{request.env['ir.http']._slug(brand)}"
-            if page:
-                path += f"/page/{page}"
-        return path
 
     def _update_domain(self, brands_list, domain):
         selected_brand_ids = self._as_int_list(brands_list)
@@ -91,9 +80,24 @@ class WebsiteSale(WebsiteSaleBase):
         ]
         return domain_no_brand + [("product_brand_id", "in", selected_brand_ids)]
 
-    def _get_brand_ids(self, req):
-        raw_brand_ids = req.getlist("brand") or req.getlist("brand_ids") or []
-        return self._as_int_list(raw_brand_ids)
+    def _get_brand_ids(self, req, brand=None):
+        """Return the ids of the brands selected in the shop.
+
+        They come as one `brand` param holding comma separated ids, the way the
+        shop filters pass their values since 20.0, also through `/shop/reload`,
+        which has no query string. The repeated `brand` and `brand_ids` params
+        of previous versions are still read from the query string.
+        """
+        raw_values = []
+        if brand:
+            raw_values.extend(brand if isinstance(brand, (list, tuple)) else [brand])
+        raw_values += req.getlist("brand") or req.getlist("brand_ids") or []
+        brand_ids = []
+        for raw_value in raw_values:
+            for brand_id in self._as_int_list(str(raw_value).split(",")):
+                if brand_id not in brand_ids:
+                    brand_ids.append(brand_id)
+        return brand_ids
 
     def _build_brands_list(
         self,
@@ -193,7 +197,7 @@ class WebsiteSale(WebsiteSaleBase):
         return [letters[letter] for letter in sorted(letters)]
 
     def _get_brand_filter_values(self, domain, selected_brand_ids):
-        mode = request.website.brand_filter_display_mode
+        mode = request.env.website.brand_filter_display_mode
         brands, brand_counts = self._get_available_brands(domain, selected_brand_ids)
         values = {
             "brand_filter_display_mode": mode,
@@ -227,10 +231,18 @@ class WebsiteSale(WebsiteSaleBase):
         return values
 
     def _get_brand_rpc_domain(self, search="", category_id=None, attribute_values=None):
-        category = None
-        if category_id:
-            category = request.env["product.public.category"].browse(int(category_id))
-        attribute_value_dict = self._get_attribute_value_dict(attribute_values or [])
+        category = self._validate_and_get_category(category_id) if category_id else None
+        if isinstance(attribute_values, dict):
+            # The query params of the shop page: keep the attribute ones
+            attribute_value_params = self._get_attribute_value_params(attribute_values)
+        else:
+            # `attribute_values=<attribute id>-<value ids>` params of previous versions
+            attribute_value_params = dict(
+                pair.split("-")
+                for pair in attribute_values or []
+                if pair and pair.count("-") == 1
+            )
+        attribute_value_dict = self._get_attribute_value_dict(attribute_value_params)
         return self._get_shop_domain_no_brands(
             search,
             category,
@@ -294,13 +306,19 @@ class WebsiteSale(WebsiteSaleBase):
         return res
 
     def _get_shop_domain(
-        self, search, category, attribute_value_dict, search_in_description=True
+        self,
+        search,
+        category,
+        attribute_value_dict,
+        search_in_description=True,
+        tags=None,
     ):
         domain = super()._get_shop_domain(
             search,
             category,
             attribute_value_dict,
             search_in_description=search_in_description,
+            tags=tags,
         )
         brand_ids = request.env.context.get("brand_ids") or self._get_brand_ids(
             request.httprequest.args
@@ -308,6 +326,37 @@ class WebsiteSale(WebsiteSaleBase):
         if brand_ids:
             domain = Domain.AND([domain, [("product_brand_id", "in", brand_ids)]])
         return domain
+
+    def _shop_get_query_url_kwargs(
+        self,
+        search,
+        min_price,
+        max_price,
+        order=None,
+        tags=None,
+        on_sale=None,
+        in_stock=None,
+        **kwargs,
+    ):
+        res = super()._shop_get_query_url_kwargs(
+            search,
+            min_price,
+            max_price,
+            order=order,
+            tags=tags,
+            on_sale=on_sale,
+            in_stock=in_stock,
+            **kwargs,
+        )
+        res["brand"] = kwargs.get("brand")
+        return res
+
+    def _get_shop_filter_reset_params(self):
+        reset_attribute_value_params, reset_filters = (
+            super()._get_shop_filter_reset_params()
+        )
+        reset_filters["brand"] = 0
+        return reset_attribute_value_params, reset_filters
 
     def _redirect_shop_brands_to_landing(self, fallback_brand=None):
         """
@@ -338,19 +387,14 @@ class WebsiteSale(WebsiteSaleBase):
             target = f"{target}?{query}"
         return request.redirect(target, code=301)
 
-    @http.route(
-        [
-            "/shop",
-            "/shop/page/<int:page>",
-            '/shop/category/<model("product.public.category"):category>',
-            '/shop/category/<model("product.public.category"):category'
-            ">/page/<int:page>",  # Continue previous line
-            "/shop/brands",
-        ],
-        type="http",
-        auth="public",
-        website=True,
-    )
+    @http.route([f"{SHOP_PATH}/brands"], type="http", auth="public", website=True)
+    def shop_brands(self, brand=None, **post):
+        redirect_response = self._redirect_shop_brands_to_landing(brand)
+        if redirect_response is not None:
+            return redirect_response
+        return self.shop(brand=brand, **post)
+
+    @http.route()
     def shop(
         self,
         page=0,
@@ -358,29 +402,26 @@ class WebsiteSale(WebsiteSaleBase):
         search="",
         min_price=0.0,
         max_price=0.0,
-        ppg=False,
+        tags="",
+        on_sale=None,
+        in_stock=None,
         brand=None,
         **post,
     ):
-        redirect_response = self._redirect_shop_brands_to_landing(brand)
-        if redirect_response is not None:
-            return redirect_response
-
-        brands_list = self._get_brand_ids(request.httprequest.args)
-        if brands_list:
-            request.update_context(brand_ids=brands_list)
-        elif brand:
-            fallback_brand_ids = self._as_int_list([brand])
-            if fallback_brand_ids:
-                request.update_context(brand_ids=fallback_brand_ids)
+        selected_brand_ids = self._get_brand_ids(request.httprequest.args, brand)
+        if selected_brand_ids:
+            request.update_context(brand_ids=selected_brand_ids)
+            # Passed on in one param, so that the pager and `keep` hold it
+            post["brand"] = ",".join(str(brand_id) for brand_id in selected_brand_ids)
         res = super().shop(
             page=page,
             category=category,
             search=search,
             min_price=min_price,
             max_price=max_price,
-            ppg=ppg,
-            brand=brand,
+            tags=tags,
+            on_sale=on_sale,
+            in_stock=in_stock,
             **post,
         )
         qcontext = getattr(res, "qcontext", None) or {}
@@ -388,43 +429,15 @@ class WebsiteSale(WebsiteSaleBase):
         products = qcontext.get("products")
         if attrib_values is None or products is None:
             return res
-        attribute_values = request.httprequest.args.getlist("attribute_values")
-        if attribute_values:
-            post["attribute_values"] = attribute_values
+        category = qcontext.get("category")
         domain = self._get_shop_domain_no_brands(
             search, category, attrib_values, search_in_description=False
         )
-        product_query = request.env["product.template"]._search(domain)
-        # build brands list
-        selected_brand_ids = brands_list
-        # use search() domain instead of mapped() for better performance:
-        # will basically search for product's related attribute values
-        attrib_valid_ids = (
-            request.env["product.attribute.value"]
-            .search(
-                [
-                    "&",
-                    (
-                        "pav_attribute_line_ids.product_tmpl_id",
-                        "in",
-                        product_query,
-                    ),
-                    ("pav_attribute_line_ids.value_ids", "!=", False),
-                ]
-            )
-            .ids
-        )
-        keep = qcontext.get("keep")
-        if keep and hasattr(keep, "args"):
-            keep.args["brand"] = brands_list
-            keep.args["brand_ids"] = selected_brand_ids
         # assign values for usage in qweb
         qcontext.update(
             {
                 "selected_brand_ids": selected_brand_ids,
-                "attr_valid": attrib_valid_ids,
                 "brand_filter_category_id": category.id if category else False,
-                "brand_filter_attribute_values": attribute_values,
                 **self._get_brand_filter_values(domain, selected_brand_ids),
             }
         )
@@ -452,7 +465,7 @@ class WebsiteSale(WebsiteSaleBase):
     ):
         brand = self._get_brand_from_slug(brand_slug)
 
-        if not request.website.has_ecommerce_access():
+        if not request.env.website.has_ecommerce_access():
             return request.redirect(f"/web/login?redirect={request.httprequest.path}")
         if not self._brand_visible_on_website(brand):
             raise request.not_found()
@@ -470,15 +483,31 @@ class WebsiteSale(WebsiteSaleBase):
                 **post,
             )
             if hasattr(response, "qcontext"):
-                response.qcontext.update(
-                    {
-                        "landing_brand": brand,
-                        "main_object": brand,
-                    }
-                )
+                self._update_brand_landing_values(response.qcontext, brand, page)
             return response
         finally:
             self._clear_current_brand()
+
+    def _update_brand_landing_values(self, qcontext, brand, page):
+        """Keep the links of the shop page on the brand landing page.
+
+        The shop builds them on the shop or category path, which the brand
+        landing page does not have.
+        """
+        qcontext.update({"landing_brand": brand, "main_object": brand})
+        keep = qcontext.get("keep")
+        if not keep:
+            return
+        keep.path = brand.website_url
+        if qcontext.get("pager"):
+            qcontext["pager"] = request.env.website.pager(
+                url=keep.path,
+                total=qcontext.get("search_count", 0),
+                page=page,
+                step=qcontext.get("ppg") or request.env.website.shop_ppg or 21,
+                scope=5,
+                url_args={key: value for key, value in keep.args.items() if value},
+            )
 
     @http.route(
         ["/shop/brand_filter/load_more"],

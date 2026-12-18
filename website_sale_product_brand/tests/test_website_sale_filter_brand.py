@@ -3,7 +3,7 @@ from unittest.mock import patch
 from werkzeug.datastructures import OrderedMultiDict
 from werkzeug.wrappers import Response
 
-from odoo import Command
+from odoo import Command, http
 from odoo.http import request
 from odoo.tests import HttpCase, tagged
 
@@ -12,6 +12,13 @@ from odoo.addons.website_sale.tests.common import MockRequest
 from odoo.addons.website_sale_product_brand.controllers.main import (
     WebsiteSale as Website,
 )
+
+
+class MockResponse(http.Response):
+    """A rendered page, as the routes return it, with its rendering values."""
+
+    def __init__(self, qcontext=None):
+        super().__init__("Mock", template="website_sale.products", qcontext=qcontext)
 
 
 @tagged("post_install", "-at_install")
@@ -62,8 +69,98 @@ class TestWebsiteSaleFilterBrandHttpCase(HttpCase):
             "/shop", "website_sale_filter_product_brand", login=self.portal_user.login
         )
 
+    def test_shop_filters_by_brand(self):
+        other_brand = self.env["product.brand"].create({"name": "Other Tour Brand"})
+        self.env["product.template"].create(
+            {
+                "name": "Other Tour Product",
+                "sale_ok": True,
+                "website_published": True,
+                "product_brand_id": other_brand.id,
+            }
+        )
+        response = self.url_open(f"/shop?brand={self.brand.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Tour Product", response.text)
+        self.assertNotIn("Other Tour Product", response.text)
+        # Both brands, in one param or in repeated params of previous versions
+        for query in (
+            f"brand={self.brand.id},{other_brand.id}",
+            f"brand={self.brand.id}&brand={other_brand.id}",
+        ):
+            with self.subTest(query=query):
+                response = self.url_open(f"/shop?{query}")
+                self.assertIn("Tour Product", response.text)
+                self.assertIn("Other Tour Product", response.text)
+
+    def test_shop_reload_filters_by_brand(self):
+        """The shop filters reload the page through `/shop/reload` since 20.0."""
+        other_brand = self.env["product.brand"].create({"name": "Other Tour Brand"})
+        self.env["product.template"].create(
+            {
+                "name": "Other Tour Product",
+                "sale_ok": True,
+                "website_published": True,
+                "product_brand_id": other_brand.id,
+            }
+        )
+        result = self.make_jsonrpc_request(
+            "/shop/reload", {"brand": str(self.brand.id)}
+        )
+        self.assertEqual(result["product_count"], 1)
+        self.assertIn("Tour Product", result["html"])
+        self.assertNotIn("Other Tour Product", result["html"])
+        # The brand is kept in the links of the page
+        self.assertIn(f"brand={self.brand.id}", result["html"])
+        # The sidebar is kept, so that the brand can be unchecked
+        self.assertRegex(
+            result["html"],
+            rf'<input [^>]*name="brand" [^>]*value="{self.brand.id}" checked',
+        )
+
+    def test_brand_filter_letters_mode_page(self):
+        """Each letter only holds its own brands."""
+        self.env["website"].browse(1).brand_filter_display_mode = "letters"
+        other_brand = self.env["product.brand"].create({"name": "Alpha Tour Brand"})
+        self.env["product.template"].create(
+            {
+                "name": "Alpha Tour Product",
+                "sale_ok": True,
+                "website_published": True,
+                "product_brand_id": other_brand.id,
+            }
+        )
+        page = self.url_open(f"/shop?brand={self.brand.id},{other_brand.id}").text
+        letter_a = page.split('id="o_products_brand_letter_A"')[1].split(
+            'id="o_products_brand_letter_'
+        )[0]
+        self.assertIn(f'value="{other_brand.id}"', letter_a)
+        self.assertNotIn(f'value="{self.brand.id}"', letter_a)
+
+    def test_brand_landing_page_links(self):
+        """The pager of a brand landing page stays on that page."""
+        self.brand.website_published = True
+        self.env["product.template"].create(
+            [
+                {
+                    "name": f"Tour Product {index}",
+                    "sale_ok": True,
+                    "website_published": True,
+                    "product_brand_id": self.brand.id,
+                }
+                for index in range(3)
+            ]
+        )
+        self.env["website"].browse(1).shop_ppg = 2
+        response = self.url_open(f"{self.brand.website_url}/page/2")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'href="{self.brand.website_url}"', response.text)
+        self.assertNotIn('href="/shop/page/', response.text)
+
 
 class WebsiteSale(BaseCommon):
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -172,44 +269,72 @@ class WebsiteSale(BaseCommon):
         self.assertCountEqual(brands.ids, [self.brand.id, self.global_brand.id])
 
     def test_shop_controller_lines(self):
-        class MockResponse(Response):
-            def __init__(self, qcontext=None):
-                super().__init__("Mock")
-                self.qcontext = qcontext or {}
-
-        with MockRequest(
-            self.env,
-            website=self.website,
-        ):
-            request.httprequest.args = OrderedMultiDict([("attribute_values", "1")])
-
-            with patch(
+        controller = self.WebsiteSaleController
+        with (
+            MockRequest(self.env, website=self.website),
+            patch(
                 "odoo.addons.website_sale.controllers.main.WebsiteSale.shop"
-            ) as mock_shop:
-                mock_shop.return_value = MockResponse(qcontext={})
-                res1 = self.WebsiteSaleController.shop(brand=str(self.brand.id))
-                self.assertEqual(request.env.context.get("brand_ids"), [self.brand.id])
-                self.assertEqual(res1.status_code, 200)
+            ) as mock_shop,
+        ):
+            request.httprequest.args = OrderedMultiDict()
+            mock_shop.return_value = MockResponse(qcontext={})
+            res1 = controller.shop(brand=str(self.brand.id))
+            self.assertEqual(request.env.context.get("brand_ids"), [self.brand.id])
+            # Handed on to the shop, for the pager and `keep`
+            self.assertEqual(mock_shop.call_args.kwargs["brand"], str(self.brand.id))
+            self.assertEqual(res1.status_code, 200)
 
-                class KeepMock:
-                    args = {}
+            mock_shop.return_value = MockResponse(
+                qcontext={
+                    "attrib_values": {},
+                    "products": self.product,
+                    "category": self.env["product.public.category"],
+                }
+            )
+            with patch.object(controller, "_get_shop_domain_no_brands") as mock_domain:
+                mock_domain.return_value = [("id", "in", self.product.ids)]
+                res2 = controller.shop(brand=str(self.brand.id))
+            self.assertEqual(res2.qcontext["selected_brand_ids"], [self.brand.id])
+            self.assertIn(self.brand, res2.qcontext["brands"])
+            self.assertEqual(res2.status_code, 200)
 
-                keep_mock = KeepMock()
-                mock_shop.return_value = MockResponse(
-                    qcontext={
-                        "attrib_values": [],
-                        "products": self.product,
-                        "keep": keep_mock,
-                    }
-                )
-                with patch.object(
-                    self.WebsiteSaleController, "_get_shop_domain_no_brands"
-                ) as mock_domain:
-                    mock_domain.return_value = [("id", "in", self.product.ids)]
-                    res2 = self.WebsiteSaleController.shop(brand=str(self.brand.id))
-                    self.assertEqual(keep_mock.args.get("brand"), [])
-                    self.assertEqual(res2.status_code, 200)
-                    return True
+    def test_get_brand_ids(self):
+        controller = self.WebsiteSaleController
+        brand_ids = [self.brand.id, self.global_brand.id]
+        with MockRequest(self.env, website=self.website):
+            cases = [
+                # One comma separated param, the way the shop filters send it
+                (OrderedMultiDict(), f"{brand_ids[0]},{brand_ids[1]}"),
+                # Repeated params of previous versions
+                (
+                    OrderedMultiDict([("brand", str(i)) for i in brand_ids]),
+                    str(brand_ids[0]),
+                ),
+                (OrderedMultiDict([("brand_ids", str(i)) for i in brand_ids]), None),
+                # Junk is ignored, duplicates are dropped
+                (
+                    OrderedMultiDict([("brand", f"{brand_ids[1]},foo")]),
+                    f"{brand_ids[0]},,{brand_ids[0]}",
+                ),
+            ]
+            for args, brand in cases:
+                with self.subTest(args=args, brand=brand):
+                    self.assertCountEqual(
+                        controller._get_brand_ids(args, brand), brand_ids
+                    )
+            self.assertEqual(controller._get_brand_ids(OrderedMultiDict()), [])
+
+    def test_keep_and_reset_params(self):
+        controller = self.WebsiteSaleController
+        with MockRequest(self.env, website=self.website):
+            kwargs = controller._shop_get_query_url_kwargs(
+                "", 0, 0, brand=str(self.brand.id)
+            )
+            self.assertEqual(kwargs["brand"], str(self.brand.id))
+            _reset_attribute_values, reset_filters = (
+                controller._get_shop_filter_reset_params()
+            )
+            self.assertEqual(reset_filters["brand"], 0)
 
     def test_product_brands_controller(self):
         self.brand.website_published = True
@@ -222,12 +347,12 @@ class WebsiteSale(BaseCommon):
             mock_render.return_value = Response("Mocked Response")
             res = self.WebsiteSaleController.product_brands()
             self.assertEqual(res.status_code, 200)
-            args, kwargs = mock_render.call_args
+            args, _kwargs = mock_render.call_args
             self.assertNotIn("search", args[1])
 
             res = self.WebsiteSaleController.product_brands(search=self.brand.name)
             self.assertEqual(res.status_code, 200)
-            args, kwargs = mock_render.call_args
+            args, _kwargs = mock_render.call_args
             self.assertEqual(args[1]["search"], self.brand.name)
 
     def test_product_brands_controller_filters_other_websites(self):
@@ -240,7 +365,7 @@ class WebsiteSale(BaseCommon):
             mock_render.return_value = Response("Mocked Response")
             res = self.WebsiteSaleController.product_brands()
             self.assertEqual(res.status_code, 200)
-            args, kwargs = mock_render.call_args
+            args, _kwargs = mock_render.call_args
             brand_rec = args[1]["brand_rec"]
             self.assertIn(self.brand, brand_rec)
             self.assertIn(self.global_brand, brand_rec)
@@ -302,9 +427,44 @@ class WebsiteSale(BaseCommon):
                 attribute_values=["1-2,3"],
             )
         self.assertEqual(domain, [("id", "in", self.product.ids)])
-        args, kwargs = mock_domain.call_args
+        args, _kwargs = mock_domain.call_args
         self.assertEqual(args[0], "Test")
         self.assertEqual(args[1], category)
+
+    def test_get_brand_rpc_domain_with_attribute_value_params(self):
+        """Since 20.0 the shop passes the attribute values as slug params."""
+        attribute = self.env["product.attribute"].create(
+            {
+                "name": "Color",
+                "value_ids": [Command.create({"name": "Red"})],
+            }
+        )
+        slug = self.env["ir.http"]._slug
+        cases = [
+            # The query params of the shop page
+            {
+                slug(attribute): slug(attribute.value_ids),
+                "search": "Test",
+                "brand": str(self.brand.id),
+            },
+            # The `attribute_values` params of previous versions
+            [f"{attribute.id}-{attribute.value_ids.id}"],
+        ]
+        for attribute_values in cases:
+            with (
+                self.subTest(attribute_values=attribute_values),
+                MockRequest(self.env, website=self.website),
+                patch.object(
+                    self.WebsiteSaleController, "_get_shop_domain_no_brands"
+                ) as mock_domain,
+            ):
+                self.WebsiteSaleController._get_brand_rpc_domain(
+                    attribute_values=attribute_values
+                )
+                self.assertEqual(
+                    mock_domain.call_args.args[2],
+                    {attribute.id: attribute.value_ids.ids},
+                )
 
     def test_brand_filter_load_more(self):
         with (
