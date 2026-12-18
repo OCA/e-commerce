@@ -9,6 +9,11 @@ class TestFrontend(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The sale type filters the website pricelists: switch the feature on,
+        # without demo data it is off.
+        cls.env.ref("base.group_user")._apply_group(
+            cls.env.ref("product.group_product_pricelist")
+        )
         cls.sale_type_model = cls.env["sale.order.type"]
         cls.product_template = cls.env["product.template"].create(
             {
@@ -69,18 +74,9 @@ class TestFrontend(HttpCase):
         created_order = capture.records
         self.assertEqual(created_order.type_id, self.sale_type)
         self.assertEqual(created_order.payment_term_id, self.sale_type.payment_term_id)
-        if self.env["res.groups"]._is_feature_enabled(
-            "product.group_product_pricelist"
-        ):
-            self.assertEqual(created_order.pricelist_id, self.sale_type.pricelist_id)
-        else:
-            self.assertFalse(created_order.pricelist_id)
+        self.assertEqual(created_order.pricelist_id, self.sale_type.pricelist_id)
 
     def test_get_pricelist_available_filtered_by_sale_type(self):
-        if not self.env["res.groups"]._is_feature_enabled(
-            "product.group_product_pricelist"
-        ):
-            self.skipTest("Pricelist feature is disabled.")
         self.website.sale_type_id = False
         self.partner.sale_type = self.sale_type
         admin = self.env.ref("base.user_admin")
@@ -112,10 +108,6 @@ class TestFrontend(HttpCase):
         self.assertEqual(sale_type, website_sale_type)
 
     def test_get_pricelist_available_filtered_by_website_sale_type(self):
-        if not self.env["res.groups"]._is_feature_enabled(
-            "product.group_product_pricelist"
-        ):
-            self.skipTest("Pricelist feature is disabled.")
         self.partner.sale_type = False
         self.website.sale_type_id = self.sale_type
         admin = self.env.ref("base.user_admin")
