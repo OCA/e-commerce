@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Render the optional per-product layout/marketing body (pdp_body) below
+         the default design sections. When empty, the base sections are shown. -->
+    <template id="product_design_pdp_body_override" inherit_id="product_design">
+        <xpath expr="//section[last()]" position="after">
+            <section
+                t-if="draft_content.get('is_draft_preview') or 'pdp_body' in draft_content or product.pdp_body"
+                class="o_wsv_pdp o_cc o_cc1 pt24 pb24"
+                data-snippet="s_text_image"
+                data-name="Product content"
+            >
+                <t
+                    t-if="draft_content.get('content_view_key')"
+                    t-call="{{ draft_content['content_view_key'] }}"
+                />
+                <div t-else="" class="container">
+                    <t
+                        t-if="'pdp_body' in draft_content"
+                        t-out="draft_content['pdp_body']"
+                    />
+                    <t t-else="" t-out="product.pdp_body" />
+                </div>
+            </section>
+        </xpath>
+    </template>
+</odoo>

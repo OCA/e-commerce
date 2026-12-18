@@ -1,0 +1,710 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* website_sale_product_versioning
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 11:27+0000\n"
+"PO-Revision-Date: 2026-12-02 11:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+msgid "%s — custom design"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_template_view_form_inherit_versioning
+msgid "<span class=\"o_stat_text\">New Version</span>"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+msgid "A design must be linked to a product."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "A page version must reference only one website page."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.constraint,message:website_sale_product_versioning.constraint_product_design_product_unique_active
+msgid "A product can only have one active design."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "A product version must reference only one product."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_form
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_list
+msgid "Activate"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__activated_at
+msgid "Activated at"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__activated_by
+msgid "Activated by"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields.selection,name:website_sale_product_versioning.selection__product_design__state__active
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_search
+msgid "Active"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Add Media"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__pdp_body
+msgid "Additional content"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields.selection,name:website_sale_product_versioning.selection__product_design__state__archived
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_search
+msgid "Archived"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.actions.act_window,help:website_sale_product_versioning.action_product_design
+msgid ""
+"As a backup of the original product content is stored on\n"
+"                activation, you can always revert by deactivating or by\n"
+"                restoring the backup."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__attribute_id
+msgid "Attribute"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__attribute_line_ids
+msgid "Attributes"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Attributes and variants"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design
+msgid "Attributes are applied when the version is activated."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_form
+msgid "Backup"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__backup_lang
+msgid "Backup language"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid ""
+"Cannot activate a product version with an empty snapshot. Capture the "
+"snapshot first."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__list_price
+msgid "Catalogue price"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/wizard/website_page_version_create_wizard_product.py:0
+msgid "Choose a product first."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/wizard/website_page_version_create_wizard_product.py:0
+msgid "Choose a website page first."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version_create_wizard__product_id
+msgid "Choose the product whose editable page content will be versioned."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__company_id
+msgid "Company"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_design__backup_product_snapshot
+msgid "Complete product content snapshot taken before activation."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__source_version_id
+msgid "Copy from"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model,name:website_sale_product_versioning.model_website_page_version_create_wizard
+msgid "Create Page Version Wizard"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.actions.act_window,help:website_sale_product_versioning.action_product_design
+msgid ""
+"Create a custom design for a product, then Activate it to\n"
+"                substitute the real /shop page with the dynamic custom template."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_create_wizard_view_form_product
+msgid "Create a version of"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__create_uid
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__create_uid
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__create_date
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__create_date
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__product_currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_form
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_list
+msgid "Deactivate"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__deactivated_at
+msgid "Deactivated at"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design
+msgid "Description"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Description shown next to the price."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__design_id
+msgid "Design"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__is_design_active
+msgid "Design active"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__version_id
+msgid "Design version"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_ir_ui_view__display_name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__display_name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_product__display_name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_template__display_name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__display_name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__display_name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__display_name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields.selection,name:website_sale_product_versioning.selection__product_design__state__draft
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_search
+msgid "Draft"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design
+msgid "Draft catalogue price; the pricelist is applied on activation."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Edit blocks in builder"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Full description shown below the product."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_product__id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_template__id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__id
+msgid "ID"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__image_1920
+msgid "Image 1920"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__product_lang
+msgid "Language"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_design__backup_lang
+msgid ""
+"Language in which backup_arch was captured; used to restore the original "
+"content into the correct translation."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version__product_lang
+msgid "Language of the editable texts of this product version."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__write_uid
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__write_uid
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__write_date
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__write_date
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version_create_wizard__source_version_id
+msgid "Leave empty to capture the current content."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__website_description
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Long description"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__product_image_1920
+msgid "Main image"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__gallery_line_ids
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Media"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__name
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__name
+msgid "Name"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+msgid "No backup snapshot was recorded."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__note
+msgid "Note"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_form
+msgid "Notes"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "Only draft or scheduled versions can be edited."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid ""
+"Only draft or scheduled versions can be edited. Activated versions are "
+"published content."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid ""
+"Only one version of this product can be published at a time. Activate "
+"another version instead."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+msgid "Only the active design can be deactivated."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+msgid "Only the active design can restore its backup."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_product__pdp_body
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_template__pdp_body
+msgid "Optional per-product HTML body rendered below the buy area."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_design__version_id
+msgid ""
+"Optional reference to the frozen design version used for comparison. The "
+"live substitution renders the shared dynamic template."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__product_url
+msgid "Original URL"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__backup_arch
+msgid "Original content snapshot"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__original_long
+msgid "Original long description"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_form
+msgid "Original product content snapshot taken before activation."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__backup_product_snapshot
+msgid "Original product snapshot"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__backup_url
+msgid "Original public URL"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__original_short
+msgid "Original short description"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__page_id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__page_id
+msgid "Page"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+#: model:ir.model,name:website_sale_product_versioning.model_product_template
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__product_tmpl_id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__product_id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__product_id
+#: model:ir.model.fields.selection,name:website_sale_product_versioning.selection__website_page_version__target_type__product
+#: model:ir.model.fields.selection,name:website_sale_product_versioning.selection__website_page_version_create_wizard__target_type__product
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_search_inherit
+msgid "Product"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model,name:website_sale_product_versioning.model_product_design
+msgid "Product Design"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.actions.act_window,name:website_sale_product_versioning.action_product_design
+#: model:ir.ui.menu,name:website_sale_product_versioning.menu_product_design
+msgid "Product Designs"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model,name:website_sale_product_versioning.model_product_product
+msgid "Product Variant"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model,name:website_sale_product_versioning.model_website_page_version_product_attribute
+msgid "Product Version Attribute"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model,name:website_sale_product_versioning.model_website_page_version_product_image
+msgid "Product Version Media"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Product content"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__product_content_loaded
+msgid "Product content loaded"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__product_snapshot
+msgid "Product content snapshot"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version__design_id
+msgid ""
+"Product design served on the /shop URL when this version is activated. Links"
+" the unified version to the product design mechanism."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__product_name
+msgid "Product name"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_product__pdp_body
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_template__pdp_body
+msgid "Product page content"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version__product_id
+msgid ""
+"Product whose editable PDP content is versioned. Only used when target_type "
+"== 'product'."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version_create_wizard__product_url
+msgid "Public /shop URL of the product (never changes with versions)."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_form
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_list
+msgid "Restore backup"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__sequence
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version__product_snapshot
+msgid ""
+"Serialized JSON dict with the versioned PDP content (text, price, photos, "
+"distribution, layout)."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__description_ecommerce
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Short description"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "Snapshot"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_design__backup_arch
+msgid "Snapshot of the original website content taken before activation."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_design__state
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_design_view_search
+msgid "State"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version__target_type
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_create_wizard__target_type
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_search_inherit
+msgid "Target"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_website_page_version__product_content_loaded
+msgid "Technical flag: the media and attribute lines mirror the snapshot."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_design__backup_url
+msgid "The /shop URL of the product before the design was activated."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "The attribute of this version no longer exists."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "The attribute values of this version are not valid."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+msgid "The product backup snapshot is incomplete."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/product_design.py:0
+msgid "The product backup snapshot must be valid JSON: %s"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "The product no longer exists."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "The product snapshot is incomplete or invalid."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "The version is not linked to a product."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/models/website_page_version_product.py:0
+msgid "This action is only available for product versions."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,help:website_sale_product_versioning.field_product_design__is_design_active
+msgid "True while this record is active (drives the rendering overlay)."
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__value_ids
+msgid "Values"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_attribute__version_id
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__version_id
+msgid "Version"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.product_template_view_form_inherit_versioning
+msgid "Versions"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_website_page_version_product_image__video_url
+msgid "Video URL"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model,name:website_sale_product_versioning.model_ir_ui_view
+msgid "View"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_product__web_version_count
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_template__web_version_count
+msgid "Web Version Count"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_product__web_version_ids
+#: model:ir.model.fields,field_description:website_sale_product_versioning.field_product_template__web_version_ids
+msgid "Web Versions"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model,name:website_sale_product_versioning.model_website_page_version
+msgid "Website Page Version"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model:ir.model.fields.selection,name:website_sale_product_versioning.selection__website_page_version_create_wizard__target_type__page
+msgid "Website page"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#. odoo-python
+#: code:addons/website_sale_product_versioning/controllers/product_design.py:0
+msgid "Wrong format: got `pricelist=%s`, expected an integer"
+msgstr ""
+
+#. module: website_sale_product_versioning
+#: model_terms:ir.ui.view,arch_db:website_sale_product_versioning.website_page_version_view_form_inherit
+msgid "e.g. Cheese Burger"
+msgstr ""
