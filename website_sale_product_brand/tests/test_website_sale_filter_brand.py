@@ -118,6 +118,20 @@ class TestWebsiteSaleFilterBrandHttpCase(HttpCase):
             rf'<input [^>]*name="brand" [^>]*value="{self.brand.id}" checked',
         )
 
+    def test_shop_offcanvas_brand_filter(self):
+        """The brands are also in the filters offcanvas, with their own ids."""
+        page = self.url_open(f"/shop?brand={self.brand.id}").text
+        self.assertRegex(page, rf'<input [^>]*id="brand_{self.brand.id}"[^>]*checked')
+        self.assertRegex(
+            page,
+            rf'<input [^>]*id="o_wsale_offcanvas_brand_{self.brand.id}"[^>]*checked',
+        )
+        result = self.make_jsonrpc_request(
+            "/shop/brand_filter/load_more",
+            {"offset": 0, "limit": 5, "id_prefix": "o_wsale_offcanvas_brand_"},
+        )
+        self.assertIn(f'id="o_wsale_offcanvas_brand_{self.brand.id}"', result["html"])
+
     def test_brand_filter_letters_mode_page(self):
         """Each letter only holds its own brands."""
         self.env["website"].browse(1).brand_filter_display_mode = "letters"

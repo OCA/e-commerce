@@ -257,12 +257,14 @@ class WebsiteSale(WebsiteSaleBase):
             if brand_id and str(brand_id).isdigit()
         ]
 
-    def _render_brand_items(self, brands, selected_brand_ids):
+    def _render_brand_items(self, brands, selected_brand_ids, id_prefix=None):
         return request.env["ir.ui.view"]._render_template(
             "website_sale_product_brand.brand_filter_items",
             {
                 "brands": brands,
                 "selected_brand_ids": selected_brand_ids,
+                # The brand filter is both in the sidebar and in the offcanvas
+                "brand_id_prefix": id_prefix,
             },
         )
 
@@ -524,6 +526,7 @@ class WebsiteSale(WebsiteSaleBase):
         attribute_values=None,
         brand_ids=None,
         exclude_brand_ids=None,
+        id_prefix=None,
         **post,
     ):
         limit = int(limit or self.BRAND_LIMIT)
@@ -536,7 +539,7 @@ class WebsiteSale(WebsiteSaleBase):
         all_brands -= all_brands.filtered(lambda b: b.id in exclude_brand_ids)
         brands = all_brands[int(offset) : int(offset) + limit]
         return {
-            "html": self._render_brand_items(brands, selected_brand_ids),
+            "html": self._render_brand_items(brands, selected_brand_ids, id_prefix),
             "has_more": int(offset) + limit < len(all_brands),
             "next_offset": int(offset) + limit,
         }
@@ -556,6 +559,7 @@ class WebsiteSale(WebsiteSaleBase):
         category_id=None,
         attribute_values=None,
         brand_ids=None,
+        id_prefix=None,
         **post,
     ):
         limit = int(limit or self.BRAND_LETTER_LIMIT)
@@ -570,7 +574,9 @@ class WebsiteSale(WebsiteSaleBase):
             )
         visible_brands = brands[int(offset) : int(offset) + limit]
         return {
-            "html": self._render_brand_items(visible_brands, selected_brand_ids),
+            "html": self._render_brand_items(
+                visible_brands, selected_brand_ids, id_prefix
+            ),
             "has_more": int(offset) + limit < len(brands),
             "next_offset": int(offset) + limit,
         }

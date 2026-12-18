@@ -50,6 +50,8 @@ patch(ShopPage.prototype, {
             // The controller keeps the attribute value params among them
             attribute_values: Object.fromEntries(searchParams),
             brand_ids: getSelectedBrandIds(searchParams),
+            // The ids of the inputs differ in the sidebar and in the offcanvas
+            id_prefix: form.dataset.brandIdPrefix,
             ...extraParams,
         };
     },
