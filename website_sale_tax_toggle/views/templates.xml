@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2020 Tecnativa - Sergio Teruel
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <template id="tax_toggle_template">
+        <t t-set="taxed" t-value="request.session.get('tax_toggle_taxed')" />
+        <div class="js_tax_toggle_management" data-controller="/website/tax_toggle">
+            <label class="form-check form-switch js_tax_toggle_btn">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    t-att-checked="taxed"
+                />
+                <span class="form-check-label">Show prices with taxes included</span>
+            </label>
+        </div>
+    </template>
+    <template
+        id="products"
+        inherit_id="website_sale.products"
+        active="True"
+        name="Taxes toggle"
+        priority="999"
+    >
+        <xpath expr="//header[@id='o_wsale_products_header']" position="after">
+            <div class="d-flex justify-content-end mb-3">
+                <t t-call="website_sale_tax_toggle.tax_toggle_template" />
+            </div>
+        </xpath>
+    </template>
+    <template
+        id="product"
+        inherit_id="website_sale.product"
+        active="True"
+        name="Taxes toggle"
+        priority="999"
+    >
+        <xpath expr="//form/t[@t-call='website_sale.product_title']" position="after">
+            <div class="mb-3">
+                <t t-call="website_sale_tax_toggle.tax_toggle_template" />
+            </div>
+        </xpath>
+    </template>
+</odoo>
