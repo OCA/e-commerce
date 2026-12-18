@@ -1,3 +1,5 @@
+import json
+import re
 from unittest.mock import patch
 
 from werkzeug.datastructures import OrderedMultiDict
@@ -131,6 +133,49 @@ class TestWebsiteSaleFilterBrandHttpCase(HttpCase):
             {"offset": 0, "limit": 5, "id_prefix": "o_wsale_offcanvas_brand_"},
         )
         self.assertIn(f'id="o_wsale_offcanvas_brand_{self.brand.id}"', result["html"])
+
+    def _get_product_jsonld(self, product):
+        page = self.url_open(product.website_url).text
+        scripts = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', page, re.DOTALL
+        )
+        graph = [
+            schema for script in scripts for schema in json.loads(script)["@graph"]
+        ]
+        return next(
+            schema for schema in graph if schema["@type"] in ("Product", "ProductGroup")
+        )
+
+    def test_product_page_structured_data(self):
+        """The brand is in the structured data of the product page."""
+        product = self.env["product.template"].search([("name", "=", "Tour Product")])
+        vals = self._get_product_jsonld(product)
+        self.assertEqual(vals["@type"], "Product")
+        self.assertEqual(vals["brand"], {"@type": "Brand", "name": "Tour Brand"})
+        attribute = self.env["product.attribute"].create(
+            {
+                "name": "Tour Size",
+                "value_ids": [
+                    Command.create({"name": "Tour S"}),
+                    Command.create({"name": "Tour M"}),
+                ],
+            }
+        )
+        product.attribute_line_ids = [
+            Command.create(
+                {
+                    "attribute_id": attribute.id,
+                    "value_ids": [Command.set(attribute.value_ids.ids)],
+                }
+            )
+        ]
+        vals = self._get_product_jsonld(product)
+        self.assertEqual(vals["@type"], "ProductGroup")
+        self.assertEqual(vals["brand"], {"@type": "Brand", "name": "Tour Brand"})
+        self.assertEqual(
+            [variant["brand"]["name"] for variant in vals["hasVariant"]],
+            ["Tour Brand", "Tour Brand"],
+        )
 
     def test_brand_filter_letters_mode_page(self):
         """Each letter only holds its own brands."""
