@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA (https://www.camptocamp.com).
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <template id="variants" inherit_id="website_sale.variants">
+        <!--
+            The packagings of the variant the page opens on, so that the page
+            does not show the other variants' ones until the variant change
+            on page load hides them. Without a variant yet, the ones its
+            product shares.
+        -->
+        <xpath expr="//ul[@t-if='product._has_multiple_uoms()']" position="before">
+            <t
+                t-set="variant_uom_ids"
+                t-value="combination_info and combination_info.get('available_uom_ids')"
+            />
+        </xpath>
+        <!-- Hide the unit choice when the variant only has its base unit -->
+        <xpath expr="//ul[@t-if='product._has_multiple_uoms()']" position="attributes">
+            <attribute
+                name="t-attf-class"
+                add="#{'d-none' if variant_uom_ids and len(variant_uom_ids) &lt; 2 else ''}"
+                separator=" "
+            />
+        </xpath>
+        <!-- Hide the packagings the variant does not have -->
+        <xpath expr="//t[@t-foreach='product_uoms']/li" position="attributes">
+            <attribute
+                name="t-attf-class"
+                add="#{'d-none' if variant_uom_ids and uom.id not in variant_uom_ids else ''}"
+                separator=" "
+            />
+        </xpath>
+    </template>
+</odoo>
