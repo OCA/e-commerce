@@ -49,7 +49,7 @@
     >
         <!-- Product Title -->
         <xpath expr="//h1[@t-field='product.name']" position="attributes">
-            <attribute name="t-attf-class" add="d-none" separator=" " />
+            <attribute name="t-if">False</attribute>
         </xpath>
         <xpath expr="//h1[@t-field='product.name']" position="after">
             <h1
