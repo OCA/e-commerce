@@ -3,7 +3,7 @@
 
 from datetime import timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.http import request
 
 
@@ -34,28 +34,18 @@ class AffiliateRequest(models.Model):
     ip = fields.Char(
         string="Client IP",
         required=True,
-        default=lambda self: request.httprequest.headers.environ.get(
-            "REMOTE_ADDR",
-        ),
+        default=lambda self: self._default_from_header("REMOTE_ADDR"),
     )
     referrer = fields.Char(
-        default=lambda self: request.httprequest.headers.environ.get(
-            "HTTP_REFERER",
-        ),
+        default=lambda self: self._default_from_header("HTTP_REFERER"),
         help="Request session referrer header",
     )
     user_agent = fields.Char(
-        required=True,
-        default=lambda self: request.httprequest.headers.environ.get(
-            "HTTP_USER_AGENT",
-        ),
+        default=lambda self: self._default_from_header("HTTP_USER_AGENT"),
         help="Request session user agent",
     )
     accept_language = fields.Char(
-        required=True,
-        default=lambda self: request.httprequest.headers.environ.get(
-            "HTTP_ACCEPT_LANGUAGE",
-        ),
+        default=lambda self: self._default_from_header("HTTP_ACCEPT_LANGUAGE"),
         help="Request session accept language",
     )
     sale_ids = fields.One2many(
@@ -64,6 +54,15 @@ class AffiliateRequest(models.Model):
         string="Sales",
         help="Qualified conversions generated as a result of affiliate request",
     )
+
+    @api.model
+    def _default_from_header(self, key):
+        """Return a value of the current web request, if there is one
+
+        Odoo also evaluates defaults without a request, e.g. when it initializes
+        a column during a module update.
+        """
+        return request.httprequest.headers.environ.get(key) if request else False
 
     def _conversions_qualify(self):
         self.ensure_one()
@@ -85,6 +84,7 @@ class AffiliateRequest(models.Model):
             # KeyError if session exists, but no request
             # RuntimeError if session is non-existent (XML record creations)
             return
-        if current._conversions_qualify():
+        # The request may be deleted or belong to a company that is not active
+        if current and current._conversions_qualify():
             return current
         return

@@ -1,6 +1,8 @@
 # Copyright 2017 LasLabs Inc.
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl)
 
+from odoo.tests import new_test_user
+
 from odoo.addons.website.tools import MockRequest
 
 from .common import SaleCase
@@ -59,6 +61,46 @@ class AffiliateCase(SaleCase):
             }
         )
         self.assertAlmostEqual(0.0, test_affiliate.sales_per_request, 4)
+
+    def test_multi_company_access(self):
+        """Affiliates are visible in their own company, or everywhere if unset"""
+        other_company = self.env["res.company"].create({"name": "Other company"})
+        shared, own, other = self.Affiliate.create(
+            [
+                {"name": "shared"},
+                {"name": "own", "company_id": self.demo_company.id},
+                {"name": "other", "company_id": other_company.id},
+            ]
+        )
+        affiliates = shared | own | other
+        requests = self.env["sale.affiliate.request"].create(
+            [
+                {
+                    "name": affiliate.name,
+                    "affiliate_id": affiliate.id,
+                    "ip": "0.0.0.0",
+                    "user_agent": "user agent",
+                    "accept_language": "language",
+                }
+                for affiliate in affiliates
+            ]
+        )
+        user = new_test_user(
+            self.env,
+            login="affiliate_manager",
+            groups="sales_team.group_sale_manager",
+            company_id=self.demo_company.id,
+            company_ids=[(6, 0, self.demo_company.ids)],
+        )
+        self.assertFalse(shared.company_id)
+        self.assertEqual(
+            self.Affiliate.with_user(user).search([("id", "in", affiliates.ids)]),
+            shared | own,
+        )
+        self.assertEqual(
+            requests.with_user(user).search([("id", "in", requests.ids)]).affiliate_id,
+            shared | own,
+        )
 
     def test_menu_in_sales_app(self):
         """The affiliate menu is located in the Sales app"""

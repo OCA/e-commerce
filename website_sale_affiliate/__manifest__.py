@@ -19,6 +19,7 @@
     "data": [
         "data/sale_affiliate_data.xml",
         "security/ir.model.access.csv",
+        "security/sale_affiliate_security.xml",
         "views/sale_affiliate_view.xml",
         "views/sale_affiliate_request_view.xml",
         "views/sale_order_view.xml",

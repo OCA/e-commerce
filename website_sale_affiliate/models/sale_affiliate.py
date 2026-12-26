@@ -22,7 +22,9 @@ class Affiliate(models.Model):
     company_id = fields.Many2one(
         "res.company",
         string="Company",
-        help="Company for affiliation",
+        index=True,
+        help="Company for affiliation. Leave empty to share the affiliate between "
+        "all companies.",
     )
     sequence_id = fields.Many2one(
         "ir.sequence",

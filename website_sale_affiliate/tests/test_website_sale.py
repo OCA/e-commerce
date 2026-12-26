@@ -1,10 +1,13 @@
 # Copyright 2017 LasLabs Inc.
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl)
 
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 from odoo import http
 from odoo.tests import HttpCase, tagged
+
+from odoo.addons.website_sale.controllers.main import WebsiteSale
 
 from .common import SaleCase
 
@@ -48,6 +51,25 @@ class WebsiteSaleCase(HttpCase, SaleCase):
             session.get("affiliate_request"),
             self.demo_request.id,
         )
+
+    def test_product_keeps_category_and_search(self):
+        """Passes the category and search of the url on to the product page"""
+        category = self.env["product.public.category"].create({"name": "Test"})
+        with patch.object(
+            WebsiteSale,
+            "_prepare_product_values",
+            autospec=True,
+            side_effect=WebsiteSale._prepare_product_values,
+        ) as prepare_mock:
+            self._req(
+                self.demo_product.website_url,
+                category=category.id,
+                search="desk",
+            )
+        prepare_mock.assert_called()
+        _self, _product, category_arg, search_arg = prepare_mock.call_args.args
+        self.assertEqual(int(category_arg), category.id)
+        self.assertEqual(search_arg, "desk")
 
     def test_no_affiliate_request_when_aff_ref_not_found(self):
         """Does not add affiliate request to session

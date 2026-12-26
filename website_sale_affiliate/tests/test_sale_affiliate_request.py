@@ -56,6 +56,31 @@ class AffiliateRequestCase(SaleCase):
         self.assertEqual(affiliate_request.user_agent, user_agent)
         self.assertEqual(affiliate_request.accept_language, accept_language)
 
+    def test_defaults_no_request(self):
+        """Defaults can be evaluated without a web request"""
+        names = ["ip", "referrer", "user_agent", "accept_language"]
+        for name in names:
+            self.assertFalse(
+                self.AffiliateRequest._fields[name].default(self.AffiliateRequest)
+            )
+
+    def test_optional_headers_missing(self):
+        """Requests of clients which send no optional headers are tracked"""
+        with MockRequest(self.env) as mock_request:
+            mock_request.httprequest.headers.environ = {
+                "REMOTE_ADDR": "0.0.0.0",
+            }
+            affiliate_request = self.AffiliateRequest.create(
+                {
+                    "name": "test_no_headers",
+                    "affiliate_id": self.test_affiliate.id,
+                }
+            )
+        self.assertTrue(affiliate_request.exists())
+        self.assertFalse(affiliate_request.referrer)
+        self.assertFalse(affiliate_request.user_agent)
+        self.assertFalse(affiliate_request.accept_language)
+
     def test_conversions_qualify_valid(self):
         """Returns True when neither valid_hours nor valid_sales reached"""
         self.test_affiliate.write(
@@ -128,6 +153,12 @@ class AffiliateRequestCase(SaleCase):
     def test_current_qualified_request_not_in_session_returns_none(self):
         with MockRequest(self.env) as mock_request:
             self.assertFalse(mock_request.session.get("affiliate_request"))
+            self.assertIsNone(self.AffiliateRequest.current_qualified())
+
+    def test_current_qualified_request_not_accessible_returns_none(self):
+        """Returns None if the request in session can't be found"""
+        with MockRequest(self.env) as mock_request:
+            mock_request.session["affiliate_request"] = -1
             self.assertIsNone(self.AffiliateRequest.current_qualified())
 
     @patch.object(AffiliateRequest, "_conversions_qualify")

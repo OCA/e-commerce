@@ -18,22 +18,13 @@ class WebsiteSale(Base):
         request.session["affiliate_request"] = affiliate_request.id
 
     @route()
-    def shop(
-        self,
-        page=0,
-        category=None,
-        search="",
-        min_price=0.0,
-        max_price=0.0,
-        ppg=False,
-        **post,
-    ):
-        res = super().shop(page, category, search, min_price, max_price, ppg, **post)
-        self._store_affiliate_info(**post)
+    def shop(self, *args, **kwargs):
+        res = super().shop(*args, **kwargs)
+        self._store_affiliate_info(**kwargs)
         return res
 
     @route()
-    def product(self, product, category="", search="", **kwargs):
-        res = super().product(product, category="", search="", **kwargs)
+    def product(self, *args, **kwargs):
+        res = super().product(*args, **kwargs)
         self._store_affiliate_info(**kwargs)
         return res
