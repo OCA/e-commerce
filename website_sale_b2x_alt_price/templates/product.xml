@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2020 Jairo Llopis - Tecnativa
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<data>
+    <template id="alt_price" name="Alternative taxes">
+        <p class="text-muted small">
+            <t t-if="alt_price != price">
+                <span
+                    class="js_alt_price"
+                    t-out="alt_price"
+                    t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
+                />
+                <del
+                    t-attf-class="js_alt_list_price mr8 text-muted text-nowrap #{ '' if has_discounted_price else 'd-none' }"
+                    t-out="alt_list_price"
+                    t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
+                />
+                <span t-if="alt_field == 'total_included'">with taxes</span>
+                <span t-if="alt_field == 'total_excluded'">without taxes</span>
+            </t>
+        </p>
+    </template>
+    <template
+        id="products_item"
+        name="Alternative (un)taxed price"
+        inherit_id="website_sale.products_item"
+    >
+        <xpath expr="//*[hasclass('product_price')]">
+            <t
+                t-call="website_sale_b2x_alt_price.alt_price"
+                price="template_price_vals['price_reduce']"
+                alt_price="template_price_vals['alt_price']"
+                alt_list_price="template_price_vals['alt_list_price']"
+                has_discounted_price="template_price_vals['has_discounted_price']"
+                alt_field="template_price_vals['alt_field']"
+            />
+        </xpath>
+    </template>
+    <template
+        id="product_price"
+        name="Alternative (un)taxed price"
+        inherit_id="website_sale.product_price"
+    >
+        <xpath expr="//div[@name='product_price']" position="after">
+            <t
+                t-call="website_sale_b2x_alt_price.alt_price"
+                price="combination_info['price']"
+                alt_price="combination_info['alt_price']"
+                alt_list_price="combination_info['alt_list_price']"
+                has_discounted_price="combination_info['has_discounted_price']"
+                alt_field="combination_info['alt_field']"
+            />
+        </xpath>
+    </template>
+    <template
+        id="sale_order_portal_template"
+        inherit_id="sale.sale_order_portal_template"
+    >
+        <xpath expr="//t[@t-set='title']/h2" position="attributes">
+            <attribute name="t-field" />
+            <attribute name="t-out">(
+                sale_order.amount_total
+                if website.tax_display == 'tax_included'
+                else sale_order.amount_untaxed
+            )</attribute>
+            <attribute
+                name="t-options"
+            >{'widget': 'monetary', 'display_currency': sale_order.currency_id}</attribute>
+            <attribute name="t-att-data-id">(
+                'total_amount'
+                if website.tax_display == 'tax_included'
+                else 'untaxed_amount'
+            )</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='title']/h2" position="after">
+            <!-- Only beside the order total: when a down payment is due, Odoo
+                 shows that amount instead and the order total is not on
+                 screen to have an alternative. -->
+            <t
+                t-if="not sale_order._has_to_be_paid() or sale_order.prepayment_percent == 1.0"
+            >
+                <t t-if="website.tax_display == 'tax_included'">
+                    <span class="text-nowrap">
+                        <span
+                            id="b2c_alt_amount"
+                            t-field="sale_order.amount_untaxed"
+                            data-id="untaxed_amount"
+                        />
+                        <small> (without taxes)</small>
+                    </span>
+                </t>
+                <t t-else="">
+                    <span class="text-nowrap">
+                        <span
+                            id="b2b_alt_amount"
+                            t-field="sale_order.amount_total"
+                            data-id="total_amount"
+                        />
+                        <small> (with taxes)</small>
+                    </span>
+                </t>
+            </t>
+        </xpath>
+    </template>
+</data>
