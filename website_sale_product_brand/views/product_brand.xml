@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Page template for displaying Brands -->
+    <template id="product_brands" name="Brands">
+        <t t-call="website.layout" additional_title.translate="Product Brands">
+            <div id="wrap" t-attf-class="wrapper">
+                <div class="container">
+                    <form action="/page/product_brands" class="mt32" method="post">
+                        <div class="input-group">
+                            <input
+                                type="text"
+                                name="search"
+                                class="form-control"
+                                placeholder="Search..."
+                                t-att-value="search"
+                            />
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                            >Search</button>
+                        </div>
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            t-att-value="request.csrf_token()"
+                        />
+                    </form>
+                    <br />
+                    <section>
+                        <t t-if="brand_rec">
+                            <div class="row">
+                                <t t-foreach="brand_rec" t-as="o">
+                                    <div
+                                        class="card border-0 col-lg-3 col-md-6 mb-4 text-center brand_item"
+                                    >
+                                        <a
+                                            t-att-href="keep('/shop/brands',brand = o.id)"
+                                        >
+                                            <img
+                                                class="card-img-top img-fluid brand_item_image"
+                                                t-attf-src="/website/image/product.brand/#{o.id}/logo"
+                                                t-att-alt="o.name"
+                                            />
+                                            <div class="card-body border-0">
+                                                <span t-out="o.name" />
+                                            </div>
+                                        </a>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-if="not brand_rec">
+                            <div class="text-center text-muted">
+                                <h3 class="css_editable_display">No Brands Found.</h3>
+                            </div>
+                        </t>
+                    </section>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="brand_filter_items" name="Brand Filter Items">
+        <t t-foreach="brands" t-as="brand">
+            <div class="form-check mb-1">
+                <input
+                    t-attf-id="#{brand_id_prefix or 'brand_'}#{brand.id}"
+                    class="form-check-input"
+                    type="checkbox"
+                    name="brand"
+                    t-att-value="brand.id"
+                    t-att-checked="'checked' if brand.id in selected_brand_ids else None"
+                />
+                <label
+                    class="form-check-label fw-normal"
+                    t-attf-for="#{brand_id_prefix or 'brand_'}#{brand.id}"
+                    t-field="brand.name"
+                />
+            </div>
+        </t>
+    </template>
+
+    <template id="brand_filter_form" name="Brand Filter Form">
+        <!-- Called in the sidebar and in the filters offcanvas (`isMobile`) -->
+        <t
+            t-set="brand_filter_id"
+            t-value="'o_wsale_offcanvas_brand' if isMobile else 'o_products_attributes_brand'"
+        />
+        <t
+            t-set="brand_letter_id_prefix"
+            t-value="'o_wsale_offcanvas_brand_letter_' if isMobile else 'o_products_brand_letter_'"
+        />
+        <t
+            t-set="brand_id_prefix"
+            t-value="'o_wsale_offcanvas_brand_' if isMobile else 'brand_'"
+        />
+        <t t-set="_expand_brands" t-value="not isMobile or bool(selected_brand_ids)" />
+        <form
+            t-if="brands or brand_letters"
+            t-attf-class="js_attributes accordion accordion-flush {{'border-bottom' if isMobile else 'wsale_accordion_collapsible mb-3'}}"
+            method="get"
+            t-att-action="keep(brand=0)"
+            t-att-data-brand-filter-mode="brand_filter_display_mode"
+            t-att-data-brand-id-prefix="brand_id_prefix"
+            t-att-data-search="search or ''"
+            t-att-data-category-id="brand_filter_category_id or ''"
+            t-att-data-brand-limit="brand_filter_limit"
+            t-att-data-brand-letter-limit="brand_letter_limit"
+        >
+            <div
+                t-attf-class="accordion-item {{'border-top-0' if isMobile else 'nav-item rounded-0'}}"
+            >
+                <h2
+                    t-if="isMobile"
+                    t-attf-id="{{brand_filter_id}}_header"
+                    class="accordion-header mb-0"
+                >
+                    <button
+                        t-attf-class="o_wsale_offcanvas_title accordion-button px-4 bg-transparent shadow-none {{'' if _expand_brands else 'collapsed'}}"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        t-att-data-bs-target="'#' + brand_filter_id"
+                        t-att-aria-expanded="'true' if _expand_brands else 'false'"
+                        t-att-aria-controls="brand_filter_id"
+                    >
+                        <b>Brand</b>
+                    </button>
+                </h2>
+                <div t-else="" class="accordion-header h6 mb-0">
+                    <button
+                        class="accordion-button px-0 bg-transparent shadow-none py-1"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        t-att-data-bs-target="'#' + brand_filter_id"
+                        t-att-aria-controls="brand_filter_id"
+                        aria-expanded="true"
+                    >
+                        <b>Brand</b>
+                    </button>
+                </div>
+                <div
+                    t-att-id="brand_filter_id"
+                    t-attf-class="accordion-collapse collapse {{'show' if _expand_brands else ''}} {{'' if isMobile else 'pt-2'}}"
+                >
+                    <div t-attf-class="{{'accordion-body pt-0' if isMobile else ''}}">
+                        <t t-if="brand_filter_display_mode in ('list', 'limited')">
+                            <div data-brand-filter-items="">
+                                <t
+                                    t-call="website_sale_product_brand.brand_filter_items"
+                                />
+                            </div>
+                            <button
+                                t-if="brand_filter_display_mode == 'limited' and brand_has_more"
+                                class="btn btn-link px-0 py-1 o_wsale_brand_load_more"
+                                type="button"
+                                t-att-data-offset="brand_next_offset"
+                                t-att-data-exclude-brand-ids="','.join([str(brand.id) for brand in brands])"
+                            >
+                                Show more
+                            </button>
+                        </t>
+                        <t t-if="brand_filter_display_mode == 'letters'">
+                            <div
+                                class="accordion accordion-flush o_wsale_brand_letters"
+                            >
+                                <t t-foreach="brand_letters" t-as="letter_data">
+                                    <t
+                                        t-set="brand_letter_id"
+                                        t-value="brand_letter_id_prefix + letter_data['key']"
+                                    />
+                                    <div class="accordion-item rounded-0">
+                                        <div class="accordion-header">
+                                            <button
+                                                t-attf-class="accordion-button px-0 py-1 bg-transparent shadow-none #{'' if letter_data['active'] else 'collapsed'}"
+                                                type="button"
+                                                data-bs-toggle="collapse"
+                                                t-att-data-bs-target="'#' + brand_letter_id"
+                                                t-att-aria-controls="brand_letter_id"
+                                                t-att-aria-expanded="letter_data['active']"
+                                            >
+                                                <span t-out="letter_data['letter']" />
+                                                <span class="text-muted ms-1">
+                                                    (<t t-out="letter_data['count']" />)
+                                                </span>
+                                            </button>
+                                        </div>
+                                        <div
+                                            t-att-id="brand_letter_id"
+                                            t-attf-class="accordion-collapse collapse #{'show' if letter_data['active'] else ''}"
+                                            t-att-data-letter="letter_data['letter']"
+                                            data-loaded="0"
+                                        >
+                                            <div data-brand-filter-items="">
+                                                <t
+                                                    t-call="website_sale_product_brand.brand_filter_items"
+                                                    brands="letter_data['brands']"
+                                                />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                class="btn btn-link px-0 py-1 o_wsale_brand_letter_load_more d-none"
+                                                data-offset="0"
+                                            >
+                                                Show more
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </template>
+
+    <template
+        id="website_sale_filter_brand_products_brands"
+        inherit_id="website_sale.products"
+        name="Brands Filter"
+        active="True"
+        customize_show="True"
+        priority="999"
+    >
+        <!-- Keep the sidebar for the brands when no other filter is left -->
+        <xpath expr="//t[@t-set='hasLeftColumn']" position="attributes">
+            <attribute name="t-value" add="brands or brand_letters" separator=" or " />
+        </xpath>
+        <!-- and the filters button, which opens the offcanvas -->
+        <xpath expr="//t[@t-set='wsale_has_filters_btn']" position="attributes">
+            <attribute name="t-value" add="brands or brand_letters" separator=" or " />
+        </xpath>
+        <xpath
+            expr="//aside[@id='products_grid_before']//div[contains(@t-attf-class, 'products_attributes_filters')]"
+            position="after"
+        >
+            <t t-call="website_sale_product_brand.brand_filter_form" isMobile="False" />
+        </xpath>
+    </template>
+
+    <template
+        id="website_sale_filter_brand_offcanvas"
+        inherit_id="website_sale.o_wsale_offcanvas"
+        name="Brands Filter in the filters offcanvas"
+        priority="999"
+    >
+        <xpath
+            expr="//t[@t-call='website_sale.product_attribute_filters_form']"
+            position="after"
+        >
+            <t
+                t-if="is_view_active('website_sale_product_brand.website_sale_filter_brand_products_brands')"
+                t-call="website_sale_product_brand.brand_filter_form"
+                isMobile="True"
+            />
+        </xpath>
+        <!-- `reset_filters`, which the Clear Filters link uses, resets the brands -->
+        <xpath expr="//t[@t-set='has_active_filters']" position="attributes">
+            <attribute name="t-value" add="selected_brand_ids" separator=" or " />
+        </xpath>
+    </template>
+
+    <template
+        id="website_sale_filter_brand_clear_filters"
+        inherit_id="website_sale.products"
+        name="Clear filters includes brands"
+        active="True"
+        priority="999"
+    >
+        <!-- `reset_filters`, which the Clear Filters link uses, resets the brands -->
+        <xpath expr="//t[@t-set='has_active_filters']" position="attributes">
+            <attribute name="t-value" add="selected_brand_ids" separator=" or " />
+        </xpath>
+        <xpath
+            expr="//button[@data-bs-target='#o_wsale_offcanvas']/span[@t-if]"
+            position="attributes"
+        >
+            <attribute name="t-if" add="selected_brand_ids" separator=" or " />
+        </xpath>
+    </template>
+
+    <template
+        id="website_sale_products_brand_landing"
+        inherit_id="website_sale.products"
+    >
+        <xpath
+            expr="//div[@id='products_grid']/header/div[hasclass('o_wsale_shop_title')]"
+            position="attributes"
+        >
+            <attribute name="t-if" add="not landing_brand" separator=" and " />
+        </xpath>
+
+        <xpath
+            expr="//div[@id='oe_structure_products_header_shop']"
+            position="attributes"
+        >
+            <attribute name="t-if">not landing_brand</attribute>
+        </xpath>
+
+        <xpath expr="//div[@id='products_grid']/header" position="before">
+            <section
+                t-if="landing_brand"
+                id="brand_landing_header"
+                t-attf-class="o_brand_landing_header mb-4 text-#{landing_brand.align_brand_content}"
+            >
+                <div t-if="landing_brand.cover_image" class="mb-3">
+                    <img
+                        class="img-fluid w-100"
+                        t-att-src="'/web/image/product.brand/%s/cover_image' % landing_brand.id"
+                        t-att-alt="landing_brand.name"
+                    />
+                </div>
+
+                <div
+                    t-if="landing_brand.show_brand_name and landing_brand.name"
+                    class="d-flex gap-3 align-items-center mb-3"
+                >
+                    <h1
+                        t-if="landing_brand.show_brand_name"
+                        class="mb-0"
+                        t-out="landing_brand.name"
+                    />
+                </div>
+
+                <div
+                    t-if="landing_brand.show_brand_description"
+                    id="brand_header"
+                    t-field="landing_brand.website_description"
+                    t-att-data-editor-message="'Drag building blocks here to customize the header for &quot;%s&quot; brand.' % landing_brand.name"
+                />
+            </section>
+        </xpath>
+
+        <xpath expr="//div[@id='o_wsale_pager']" position="after">
+            <section t-if="landing_brand" id="brand_landing_footer" class="mb16">
+                <div>
+                    <div
+                        id="brand_footer"
+                        t-field="landing_brand.website_footer"
+                        t-att-data-editor-message="'Drag building blocks here to customize the footer for &quot;%s&quot; brand.' % landing_brand.name"
+                    />
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <template
+        id="product_title_brand_logo"
+        inherit_id="website_sale.product_title"
+        name="Product Page Brand Logo"
+    >
+        <xpath expr="//h1[@t-field='product.name']" position="after">
+            <a
+                t-if="product.product_brand_id and product.product_brand_id.logo"
+                class="d-inline-block mb-3"
+                t-att-href="product.product_brand_id.website_url"
+            >
+                <img
+                    style="max-height: 48px; max-width: 160px; object-fit: contain;"
+                    t-att-src="'/web/image/product.brand/%s/logo/256x256' % product.product_brand_id.id"
+                    t-att-alt="product.product_brand_id.name"
+                    loading="lazy"
+                />
+            </a>
+        </xpath>
+    </template>
+</odoo>
