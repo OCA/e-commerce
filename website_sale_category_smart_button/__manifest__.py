@@ -5,7 +5,7 @@
     "name": "Website Sale Category Smart Button",
     "summary": "Adds a 'Go to Website' smart button on the eCommerce category"
     " form view",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "author": "ForgeFlow, Odoo Community Association (OCA)",
     "maintainers": ["JasminSForgeFlow"],
     "website": "https://github.com/OCA/e-commerce",
