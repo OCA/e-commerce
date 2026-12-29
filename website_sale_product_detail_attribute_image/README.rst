@@ -87,6 +87,8 @@ Contributors
      - Miguel Gandia
      - Óscar Seguí
 
+- Sudhir Arya <sudhir@erpharbor.com>
+
 Other credits
 -------------
 
