@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2021 Tecnativa - Carlos Roca
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <template id="products_item" inherit_id="website_sale.products_item">
+        <xpath expr="//article" position="attributes">
+            <attribute name="t-att-data-product-template-id">product.id</attribute>
+        </xpath>
+    </template>
+</odoo>
