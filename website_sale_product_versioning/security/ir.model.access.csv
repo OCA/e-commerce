@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_design_user,product.design user,model_product_design,base.group_user,1,0,0,0
+access_product_design_designer,product.design designer,model_product_design,website.group_website_designer,1,1,1,1
+access_website_page_version_product_image_user,website.page.version.product.image user,model_website_page_version_product_image,base.group_user,1,0,0,0
+access_website_page_version_product_image_designer,website.page.version.product.image designer,model_website_page_version_product_image,website.group_website_designer,1,1,1,1
+access_website_page_version_product_attribute_user,website.page.version.product.attribute user,model_website_page_version_product_attribute,base.group_user,1,0,0,0
+access_website_page_version_product_attribute_designer,website.page.version.product.attribute designer,model_website_page_version_product_attribute,website.group_website_designer,1,1,1,1

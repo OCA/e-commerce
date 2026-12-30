@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="website_page_version_product_image_rule_website" model="ir.rule">
+        <field name="name">Product Version Media: company</field>
+        <field name="model_id" ref="model_website_page_version_product_image" />
+        <field
+            name="domain_force"
+        >['|', ('version_id.company_id', '=', False), ('version_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+    </record>
+
+    <record id="website_page_version_product_attribute_rule_website" model="ir.rule">
+        <field name="name">Product Version Attribute: company</field>
+        <field name="model_id" ref="model_website_page_version_product_attribute" />
+        <field
+            name="domain_force"
+        >['|', ('version_id.company_id', '=', False), ('version_id.company_id', 'in', user.company_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+    </record>
+
+    <record id="product_design_rule_company" model="ir.rule">
+        <field name="name">Product Design: company</field>
+        <field name="model_id" ref="model_product_design" />
+        <field
+            name="domain_force"
+        >['|', ('company_id', '=', False), ('company_id', 'in', user.company_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+    </record>
+</odoo>
