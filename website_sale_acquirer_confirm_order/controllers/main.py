@@ -25,6 +25,6 @@ class WebsiteSale(WebsiteSale):
                 or not order._can_be_confirmed()
             ):
                 return res
-            order.action_confirm()
+            order.with_context(send_email=True).action_confirm()
             request.website.sale_reset()
         return res
