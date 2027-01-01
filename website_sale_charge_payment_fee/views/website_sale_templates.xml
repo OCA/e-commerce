@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <template id="form_fee" inherit_id="payment.form">
-        <xpath
+        <!-- <xpath
             expr="//t[@t-call='payment.method_form']/t[@t-set='is_selected']"
             position="attributes"
         >
+
             <attribute
                 name="t-value"
                 add="not selected_token_id and pm_sudo.id == selected_payment_method"
                 separator=" or "
             />
+        </xpath> -->
+        <xpath expr="//t[@t-call='payment.method_form']" position="attributes">
+            <attribute
+                name="is_selected"
+            >pm_sudo.id == (selected_payment_method or selected_method_id)</attribute>
         </xpath>
     </template>
     <template

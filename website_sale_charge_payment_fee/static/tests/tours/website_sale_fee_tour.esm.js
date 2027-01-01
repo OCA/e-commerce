@@ -18,7 +18,7 @@ registry.category("web_tour.tours").add("payment_fee_tour", {
         },
         {
             content: "click on add to cart",
-            trigger: "#product_detail form #add_to_cart",
+            trigger: '.js_product button[name="add_to_cart"]',
             run: "click",
         },
         {
@@ -28,6 +28,12 @@ registry.category("web_tour.tours").add("payment_fee_tour", {
             expectUnloadPage: true,
         },
         tourUtils.goToCheckout(),
-        tourUtils.confirmOrder(),
+        {
+            content: "Select Wire Transfer to add the fee",
+            trigger:
+                'input[name="o_payment_radio"][data-payment-method-code^="wire_transfer"]',
+            run: "click",
+            expectUnloadPage: true,
+        },
     ],
 });

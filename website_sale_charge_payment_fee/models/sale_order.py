@@ -81,3 +81,11 @@ class SaleOrder(models.Model):
                     "product_uom_qty": 1,
                 }
             )
+
+    def _get_update_prices_lines(self):
+        """Keep the payment fee price when Odoo recalculates cart prices."""
+        return (
+            super()
+            ._get_update_prices_lines()
+            .filtered(lambda line: not line.payment_fee_line)
+        )
